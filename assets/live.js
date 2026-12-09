@@ -115,6 +115,9 @@
     return;
   }
 
+  // other styles have their own load animation (assets/styles.js)
+  if (/^(glass|pop|sketch|brutal|terminal)$/.test(root.dataset.style || "")) return;
+
   /* ---------------- Split text into reveal units ---------------- */
   function split(el) {
     const perChar = el.dataset.mode === "char";
@@ -186,7 +189,7 @@
   });
   const [PRANAV, CLAUDE] = PEOPLE;
 
-  const TOP = () => (parseFloat(getVar("--tb-h", "48")) || 48) + 8;
+  const TOP = () => (parseFloat(getVar("--tb-h", "48")) || 48) + (parseFloat(getVar("--sb-h", "0")) || 0) + 8;
   const LEFT = () => (parseFloat(getVar("--lw", "0")) || 0) + 8;
   const RIGHT = () => innerWidth - (parseFloat(getVar("--rw", "0")) || 0) - 70;
 
