@@ -228,7 +228,7 @@ a { color: inherit; }
 .portrait {
   position: relative; border-radius: 18px; overflow: hidden;
   aspect-ratio: 443 / 466;
-  background-image: url("portrait.jpg");
+  background-image: url("portrait.jpg?v=40");
   background-size: cover;
   background-position: center;
   background-color: #1a1a1a;
