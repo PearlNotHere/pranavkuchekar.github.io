@@ -693,3 +693,8 @@ html.lg-refract[data-style="glass"] .skill, html.lg-refract[data-style="glass"] 
 html.lg-refract[data-style="glass"] .pnext-link, html.lg-refract[data-style="glass"] .tb, html.lg-refract[data-style="glass"] .stylebar {
   backdrop-filter: url(#lg-refract) saturate(170%) brightness(1.06);
 }
+
+/* style bar: centred when it fits, still swipeable when it doesn't (auto margins collapse on overflow) */
+.stylebar > :first-child { margin-left: auto; }
+.stylebar > :last-child { margin-right: auto; }
+html[data-style="glass"] .stylebar > .sb-label + .sb-opt { margin-left: 0; }
