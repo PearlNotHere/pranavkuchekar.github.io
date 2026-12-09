@@ -51,8 +51,9 @@ html[data-style="glass"] {
   --ink: #ffffff; --ink-2: rgba(255,255,255,.88); --muted: rgba(255,255,255,.68); --hair: rgba(255,255,255,.22); --accent: #7cc4ff;
   --f-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Plus Jakarta Sans", sans-serif;
   --f-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
-  --lg-fill: linear-gradient(160deg, rgba(255,255,255,.24), rgba(255,255,255,.07) 46%, rgba(255,255,255,.12));
-  --lg-blur: blur(28px) saturate(190%) brightness(1.06);
+  --lg-fill: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.015) 45%, rgba(255,255,255,.06));
+  --lg-blur: blur(2px) saturate(170%) brightness(1.06);
+  --lg-dim: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.02) 45%, rgba(255,255,255,.06)), rgba(8,12,42,.22);
   --lg-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.16), 0 18px 50px rgba(4,8,36,.38);
 }
 html[data-style="glass"] body { background: #0a1030; text-shadow: 0 1px 18px rgba(0,0,20,.22); }
@@ -673,3 +674,22 @@ html[data-style="glass"] .card, html[data-style="glass"] .tb, html[data-style="g
 .bg-live.synth .floor { left: 0; right: 0; top: 70%; bottom: 0; background: linear-gradient(#12002b, #0b0020); }
 .bg-live.synth .grid { box-shadow: none; }
 .bg-live.synth .floor::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: #ff3ec8; box-shadow: 0 0 18px 4px rgba(255,62,200,.75); }
+
+/* clear glass: text panels get a faint dim behind them so copy stays readable over the liquid */
+html[data-style="glass"] .hero-meta, html[data-style="glass"] .facts, html[data-style="glass"] .skill, html[data-style="glass"] .xp-row,
+html[data-style="glass"] .pmetas, html[data-style="glass"] .pnext-link, html[data-style="glass"] .foot, html[data-style="glass"] .tb, html[data-style="glass"] .stylebar {
+  background: var(--lg-dim);
+}
+html[data-style="glass"] .card:hover { background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,.03) 45%, rgba(255,255,255,.08)); }
+/* clear-glass edges: a bright lens rim that fades inward */
+html[data-style="glass"] .card::before, html[data-style="glass"] .btn::before, html[data-style="glass"] .xp-row::before, html[data-style="glass"] .skill::before, html[data-style="glass"] .pnext-link::before {
+  background:
+    radial-gradient(240px circle at var(--mx, 30%) var(--my, -20%), rgba(255,255,255,.22), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.16), transparent 22%, transparent 80%, rgba(255,255,255,.07)),
+    linear-gradient(90deg, rgba(255,255,255,.08), transparent 12%, transparent 88%, rgba(255,255,255,.08));
+}
+html.lg-refract[data-style="glass"] .card, html.lg-refract[data-style="glass"] .hero-meta, html.lg-refract[data-style="glass"] .facts,
+html.lg-refract[data-style="glass"] .skill, html.lg-refract[data-style="glass"] .xp-row, html.lg-refract[data-style="glass"] .pmetas,
+html.lg-refract[data-style="glass"] .pnext-link, html.lg-refract[data-style="glass"] .tb, html.lg-refract[data-style="glass"] .stylebar {
+  backdrop-filter: url(#lg-refract) saturate(170%) brightness(1.06);
+}

@@ -150,10 +150,9 @@
       defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.setAttribute("aria-hidden", "true");
       defs.style.position = "absolute";
       defs.innerHTML = '<filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
-        '<feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="7" result="n">' +
-        '<animate attributeName="baseFrequency" dur="18s" values="0.006 0.009;0.009 0.006;0.006 0.009" repeatCount="indefinite"/></feTurbulence>' +
-        '<feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
-        '<feGaussianBlur in="d" stdDeviation="7"/></filter>';
+        '<feTurbulence type="fractalNoise" baseFrequency="0.0045 0.0065" numOctaves="1" seed="7" result="n">' +
+        '<animate attributeName="baseFrequency" dur="18s" values="0.0045 0.0065;0.0065 0.0045;0.0045 0.0065" repeatCount="indefinite"/></feTurbulence>' +
+        '<feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>';
       document.body.appendChild(defs);
       root.classList.add("lg-refract");
     }
