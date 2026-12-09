@@ -751,3 +751,32 @@ html.sw-in.sw-go::after { animation-play-state: running; }
 }
 .sw-overlay[data-to="studio"] { background: #0b0b0b; color: #f3f3f1; }
 html.sw-in .bg-live, html.sw-in .term-boot { visibility: visible; }
+
+
+/* ==========================================================
+   PERFORMANCE
+   ========================================================== */
+/* soft shapes are already gradients; a blur filter on top only costs GPU time */
+.bg-live.studio .spot, .bg-live.clay .blob { filter: none; }
+/* synth floor grid: move the lines with a transform instead of repainting the background every frame */
+.bg-live.synth .grid { animation: none; background: none; overflow: hidden; }
+.bg-live.synth .grid::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -60px; bottom: 0;
+  background-image: linear-gradient(rgba(255,62,200,.9) 2px, transparent 2px), linear-gradient(90deg, rgba(255,62,200,.9) 2px, transparent 2px);
+  background-size: 60px 60px; animation: bg-grid-t 1.6s linear infinite; will-change: transform;
+}
+@keyframes bg-grid-t { to { transform: translateY(60px); } }
+/* synth sun: only the position moves; the glow stays put */
+.bg-live.synth .sun { animation-name: sy-sun-t; }
+@keyframes sy-sun-t { to { transform: translate(-50%, -82%); } }
+/* the outgoing switch screen and the incoming one are the only things animating while a page changes */
+.bg-live { contain: strict; }
+
+/* lite mode (phones and low-power devices): still backgrounds, no live glass effects */
+html.lite .bg-live, html.lite .bg-live *, html.lite .bg-live *::before, html.lite .bg-live *::after { animation: none !important; }
+html.lite .bg-live.sketch path { stroke-dashoffset: 0; opacity: .45; }
+html.lite .bg-live.glass .blob { filter: none; mix-blend-mode: normal; opacity: .85; }
+html.lite .bg-live.glass .b1 { background: radial-gradient(circle, #6a4dff, transparent 68%); }
+html.lite .bg-live.glass .b2 { background: radial-gradient(circle, #00b8ff, transparent 68%); }
+html.lite .bg-live.glass .b3 { background: radial-gradient(circle, #ff3d8b, transparent 68%); }
+html.lite[data-style="synth"] .card, html.lite[data-style="clay"] .tb, html.lite[data-style="clay"] .stylebar { backdrop-filter: none; -webkit-backdrop-filter: none; }

@@ -7,14 +7,20 @@
   const root = document.documentElement;
   const STYLES = ["studio", "glass", "pop", "sketch", "brutal", "terminal", "synth", "clay", "blueprint"];
   const style = STYLES.includes(root.dataset.style) ? root.dataset.style : "studio";
+  const LITE = root.classList.contains("lite");
 
   /* load this style's own web fonts before anything is revealed, so no text shows in a fallback font first */
   const fontsReady = (() => {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    const cs = getComputedStyle(root), fams = new Set(), loads = [];
-    ["--f-display", "--f-ui", "--f-mono"].forEach((v) => (cs.getPropertyValue(v).match(/"[^"]+"/g) || []).forEach((f) => fams.add(f)));
-    fams.forEach((f) => ["400", "500", "600", "700"].forEach((w) => loads.push(document.fonts.load(w + " 1em " + f).catch(() => {}))));
-    return Promise.race([Promise.all(loads).then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 2500))]);
+    const sf = document.getElementById("pk-sf");
+    const sheet = sf && !sf.sheet ? new Promise((r) => { sf.addEventListener("load", r); sf.addEventListener("error", r); }) : Promise.resolve();
+    const loadAll = () => {
+      const cs = getComputedStyle(root), fams = new Set(), loads = [];
+      ["--f-display", "--f-ui", "--f-mono"].forEach((v) => (cs.getPropertyValue(v).match(/"[^"]+"/g) || []).forEach((f) => fams.add(f)));
+      fams.forEach((f) => ["400", "500", "600", "700"].forEach((w) => loads.push(document.fonts.load(w + " 1em " + f).catch(() => {}))));
+      return Promise.all(loads).then(() => document.fonts.ready);
+    };
+    return Promise.race([sheet.then(loadAll), new Promise((r) => setTimeout(r, 2500))]);
   })();
   window.__pkFonts = fontsReady;
 
@@ -29,6 +35,8 @@
         if (b.dataset.style === style) return;
         const to = b.dataset.style;
         try { localStorage.setItem("pk-style", to); } catch (e) {}
+        const fk = window.__pkF && window.__pkF[to];
+        if (fk) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=" + fk + "&display=swap"; document.head.appendChild(l); }
         const u = new URL(location.href);
         const hadParam = u.searchParams.has("style");
         u.searchParams.delete("style");
@@ -61,7 +69,7 @@
     const at = (cls, css) => `<i class="${cls}" style="${css}"></i>`;
     const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
     if (style === "studio") bg.innerHTML = at("dots", "") + at("spot s1", "") + at("spot s2", "");
-    if (style === "glass") { bg.innerHTML = ["b1", "b2", "b3"].map((b) => at("blob " + b, "")).join(""); liquid(bg); }
+    if (style === "glass") { bg.innerHTML = ["b1", "b2", "b3"].map((b) => at("blob " + b, "")).join(""); if (!LITE) liquid(bg); }
     if (style === "clay") bg.innerHTML = ["b1", "b2", "b3", "b4"].map((b) => at("blob " + b, "")).join("");
     if (style === "synth") bg.innerHTML = at("stars", "") + at("sun", "") + at("floor", "") + at("grid", "");
     if (style === "pop") {
@@ -85,7 +93,7 @@
         ${Array.from({ length: 24 }, (_, k) => { const a = (k * 15 * Math.PI) / 180; return `<line x1="${100 + 88 * Math.cos(a)}" y1="${100 + 88 * Math.sin(a)}" x2="${100 + 96 * Math.cos(a)}" y2="${100 + 96 * Math.sin(a)}"/>`; }).join("")}</svg>`;
       bg.innerHTML = at("grid", "") + circ(360, "right:-90px;top:12vh", 70) + circ(240, "left:-70px;bottom:6vh", 90);
     }
-    if (style === "terminal") {
+    if (style === "terminal" && !LITE) {
       const c = document.createElement("canvas");
       bg.appendChild(c);
       const ctx = c.getContext("2d");
@@ -115,7 +123,7 @@
     c.className = "liquid";
     bg.appendChild(c);
     const ctx = c.getContext("2d", { alpha: true });
-    const SCALE = 7;
+    const SCALE = 9;
     const COLORS = [[123, 92, 255], [0, 194, 255], [255, 79, 163], [255, 154, 61], [61, 107, 255], [180, 90, 255], [0, 230, 200]];
     let W = 0, H = 0, img = null, blobs = [];
     const size = () => {
@@ -132,7 +140,7 @@
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const frame = (t) => {
       if (!still) requestAnimationFrame(frame);
-      if (document.hidden || t - last < 40) return;
+      if (document.hidden || t - last < 50) return;
       last = t;
       const time = (t - t0) / 1000, d = img.data;
       for (const b of blobs) {
@@ -165,7 +173,7 @@
 
 
   /* Glass: panels refract the moving liquid behind them (Chromium supports SVG filters in backdrop-filter) */
-  if (style === "glass" && !bot) {
+  if (style === "glass" && !bot && !LITE) {
     const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
     const chromium = brands.some((b) => /Chromium|Google Chrome|Microsoft Edge/.test(b.brand));
     if (chromium) {
@@ -173,8 +181,7 @@
       defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.setAttribute("aria-hidden", "true");
       defs.style.position = "absolute";
       defs.innerHTML = '<filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
-        '<feTurbulence type="fractalNoise" baseFrequency="0.0045 0.0065" numOctaves="1" seed="7" result="n">' +
-        '<animate attributeName="baseFrequency" dur="18s" values="0.0045 0.0065;0.0065 0.0045;0.0045 0.0065" repeatCount="indefinite"/></feTurbulence>' +
+        '<feTurbulence type="fractalNoise" baseFrequency="0.0045 0.0065" numOctaves="1" seed="7" result="n"/>' +
         '<feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>';
       document.body.appendChild(defs);
       root.classList.add("lg-refract");
