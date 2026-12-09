@@ -698,3 +698,188 @@ html.lg-refract[data-style="glass"] .pnext-link, html.lg-refract[data-style="gla
 .stylebar > :first-child { margin-left: auto; }
 .stylebar > :last-child { margin-right: auto; }
 html[data-style="glass"] .stylebar > .sb-label + .sb-opt { margin-left: 0; }
+
+/* ==========================================================
+   STYLE SWITCH TRANSITION
+   Outgoing: .sw-overlay grows from the clicked button.
+   Incoming: html.sw-in::after (same look) shrinks into the new button.
+   ========================================================== */
+.sw-overlay, html.sw-in::after {
+  position: fixed; inset: 0; z-index: 10000; pointer-events: none;
+  display: grid; place-items: center; text-align: center;
+  font: 700 clamp(36px, 6vw, 64px)/1 var(--f-display); letter-spacing: -.02em;
+  background: #0b0b0b; color: #f3f3f1;
+}
+.sw-overlay { clip-path: circle(0 at var(--sw-x) var(--sw-y)); animation: sw-grow .62s cubic-bezier(.76,0,.24,1) forwards; }
+.sw-overlay span { opacity: 0; transform: translateY(14px) scale(.96); animation: sw-label .4s .22s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes sw-grow { to { clip-path: circle(150vmax at var(--sw-x) var(--sw-y)); } }
+@keyframes sw-label { to { opacity: 1; transform: none; } }
+html.sw-in::after {
+  content: attr(data-sw-label);
+  clip-path: circle(150vmax at var(--sw-x, 50%) var(--sw-y, 70px));
+  animation: sw-shrink .7s .12s cubic-bezier(.76,0,.24,1) forwards;
+}
+@keyframes sw-shrink { 60% { color: transparent; } to { clip-path: circle(0 at var(--sw-x, 50%) var(--sw-y, 70px)); color: transparent; } }
+
+/* each style's look, for both directions */
+.sw-overlay[data-to="glass"], html.sw-in[data-style="glass"]::after {
+  background: radial-gradient(60% 70% at 25% 30%, #6a4dff, transparent 70%), radial-gradient(55% 60% at 80% 35%, #00b8ff, transparent 70%), radial-gradient(60% 60% at 50% 95%, #ff3d8b, transparent 70%), #0a1030;
+  color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; text-shadow: 0 2px 30px rgba(0,0,0,.3);
+}
+.sw-overlay[data-to="pop"], html.sw-in[data-style="pop"]::after {
+  background: radial-gradient(rgba(255,45,45,.35) 2.4px, transparent 2.8px) 0 0 / 18px 18px, #ffe600;
+  color: #fff; font: 400 clamp(56px, 10vw, 120px)/1 "Bangers", sans-serif; letter-spacing: .03em; -webkit-text-stroke: 3px #111; paint-order: stroke fill; text-shadow: 7px 7px 0 #ff2d2d;
+}
+.sw-overlay[data-to="sketch"], html.sw-in[data-style="sketch"]::after {
+  background: linear-gradient(rgba(42,91,215,.12) 1px, transparent 1px) 0 0 / 100% 32px, #fbf8f1;
+  color: #2b2b2b; font: 700 clamp(60px, 10vw, 120px)/1 "Caveat", cursive;
+}
+.sw-overlay[data-to="brutal"], html.sw-in[data-style="brutal"]::after { background: #ffd23f; color: #000; font: 700 clamp(48px, 8vw, 96px)/1 "Space Grotesk", sans-serif; letter-spacing: -.04em; }
+.sw-overlay[data-to="terminal"], html.sw-in[data-style="terminal"]::after {
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px), #030a04;
+  color: #39ff6a; font: 400 clamp(56px, 10vw, 110px)/1 "VT323", monospace; text-shadow: 0 0 14px rgba(57,255,106,.7);
+}
+.sw-overlay[data-to="synth"], html.sw-in[data-style="synth"]::after {
+  background: linear-gradient(#0b0020 0%, #2a0650 45%, #6a0f6e 70%, #ff3ec8 100%);
+  color: #fff; font: 900 clamp(40px, 7vw, 84px)/1 "Orbitron", sans-serif; text-transform: uppercase; text-shadow: 0 0 10px #ff3ec8, 0 0 30px #ff3ec8;
+}
+.sw-overlay[data-to="clay"], html.sw-in[data-style="clay"]::after { background: radial-gradient(40% 50% at 25% 30%, #ffc2da, transparent 70%), radial-gradient(40% 50% at 78% 70%, #bfe8ff, transparent 70%), #f1ecfb; color: #34265a; font: 700 clamp(52px, 9vw, 104px)/1 "Fredoka", sans-serif; }
+.sw-overlay[data-to="blueprint"], html.sw-in[data-style="blueprint"]::after {
+  background: linear-gradient(rgba(238,244,255,.16) 1px, transparent 1px) 0 0 / 100px 100px, linear-gradient(90deg, rgba(238,244,255,.16) 1px, transparent 1px) 0 0 / 100px 100px, #0b3b8c;
+  color: #eef4ff; font: 700 clamp(40px, 7vw, 80px)/1 "Space Mono", monospace; text-transform: uppercase;
+}
+.sw-overlay[data-to="studio"] { background: #0b0b0b; color: #f3f3f1; }
+html.sw-in .bg-live, html.sw-in .term-boot { visibility: visible; }
+
+/* ==========================================================
+   PER-STYLE LAYOUTS (desktop; phones keep the single column)
+   ========================================================== */
+@media (min-width: 980px) {
+
+  /* ---------- GLASS: centred, airy, two big columns ---------- */
+  html[data-style="glass"] .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 36px; }
+  html[data-style="glass"] .hero-copy { justify-items: center; }
+  html[data-style="glass"] .hero-copy .lead { max-width: 46ch !important; }
+  html[data-style="glass"] .hero-ctas { justify-content: center; }
+  html[data-style="glass"] .portrait { order: -1; width: 220px; border-radius: 50%; }
+  html[data-style="glass"] .portrait-tag { display: none; }
+  html[data-style="glass"] .eyebrow { justify-content: center; }
+  html[data-style="glass"] .sec-head { flex-direction: column; align-items: center; text-align: center; }
+  html[data-style="glass"] .sec-head > div { justify-items: center; }
+  html[data-style="glass"] .work-grid { grid-template-columns: repeat(2, 1fr); gap: 28px; }
+  html[data-style="glass"] .about { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  html[data-style="glass"] .about-big { max-width: 30ch; }
+  html[data-style="glass"] .about .facts { text-align: left; width: min(640px, 100%); }
+  html[data-style="glass"] .case, html[data-style="glass"] .case.flip { grid-template-columns: 1fr; max-width: 900px; margin: 0 auto; }
+  html[data-style="glass"] .case.flip .case-media { order: 0; }
+
+  /* ---------- POP ART: comic panels ---------- */
+  html[data-style="pop"] .hero { grid-template-columns: .8fr 1.2fr; }
+  html[data-style="pop"] .portrait { order: -1; transform: rotate(-3deg); }
+  html[data-style="pop"] .hero-copy .lead {
+    position: relative; background: #fff; border: 4px solid #111; border-radius: 26px; padding: 20px 24px; box-shadow: 6px 6px 0 #111; max-width: 40ch !important;
+  }
+  html[data-style="pop"] .hero-copy .lead::after {
+    content: ""; position: absolute; left: -26px; top: 26px; width: 34px; height: 30px;
+    background: #fff; border-left: 4px solid #111; border-bottom: 4px solid #111; transform: skewY(-30deg); clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+  html[data-style="pop"] .sec-head h2 { transform: rotate(-2deg); transform-origin: left; }
+  html[data-style="pop"] .work-grid { grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; gap: 28px; }
+  html[data-style="pop"] .work-grid > .card:first-child { grid-column: span 2; grid-row: span 2; grid-template-rows: 1fr auto; }
+  html[data-style="pop"] .work-grid > .card:first-child .media { aspect-ratio: auto; height: 100%; min-height: 0; }
+  html[data-style="pop"] .work-grid > .card:first-child .card-row h3 { font-size: 34px; }
+  html[data-style="pop"] .case { transform: rotate(-.6deg); }
+  html[data-style="pop"] .case.flip { transform: rotate(.6deg); }
+
+  /* ---------- SKETCH: polaroids and a hand-drawn timeline ---------- */
+  html[data-style="sketch"] .portrait { border: 12px solid #fff; border-bottom-width: 54px; border-radius: 3px; box-shadow: 4px 8px 18px rgba(43,43,43,.22); transform: rotate(3deg); }
+  html[data-style="sketch"] .portrait-tag { left: 0; right: 0; bottom: -44px; background: none; color: #2b2b2b; font: 700 22px/1 "Caveat", cursive; text-align: center; backdrop-filter: none; }
+  html[data-style="sketch"] .work-grid { grid-template-columns: repeat(3, 1fr); gap: 44px 32px; padding-top: 10px; }
+  html[data-style="sketch"] .work-grid > .card:nth-child(3n+2) { transform: translateY(36px) rotate(1.2deg); }
+  html[data-style="sketch"] .work-grid > .card:nth-child(3n+1) { transform: rotate(-1.4deg); }
+  html[data-style="sketch"] .work-grid > .card:nth-child(3n) { transform: translateY(12px) rotate(.8deg); }
+  html[data-style="sketch"] .work-grid > .card:hover { transform: rotate(0) scale(1.02); }
+  html[data-style="sketch"] .xp { position: relative; padding-left: 34px; border-left: 2px dashed rgba(43,43,43,.35); }
+  html[data-style="sketch"] .xp-row { border: 0 !important; position: relative; }
+  html[data-style="sketch"] .xp-row::before { content: ""; position: absolute; left: -45px; top: 34px; width: 16px; height: 16px; border: 2px solid #2b2b2b; border-radius: 50% 45% 55% 48%; background: #ffe66d; }
+
+  /* ---------- BRUTALIST: oversized type and a bento grid ---------- */
+  html[data-style="brutal"] .h-xl { font-size: clamp(72px, 10.5vw, 160px); text-transform: uppercase; letter-spacing: -.05em; line-height: .86; }
+  html[data-style="brutal"] .hero { align-items: start; }
+  html[data-style="brutal"] .work-grid { grid-template-columns: repeat(4, 1fr); grid-auto-flow: dense; gap: 22px; }
+  html[data-style="brutal"] .work-grid > .card:nth-child(1) { grid-column: span 2; grid-row: span 2; grid-template-rows: 1fr auto; }
+  html[data-style="brutal"] .work-grid > .card:nth-child(1) .media { aspect-ratio: auto; height: 100%; }
+  html[data-style="brutal"] .work-grid > .card:nth-child(1) .card-row h3 { font-size: 30px; }
+  html[data-style="brutal"] .work-grid > .card:nth-child(4) { grid-column: span 2; }
+  html[data-style="brutal"] .skills { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  html[data-style="brutal"] .skill { grid-template-columns: 1fr; border: 3px solid #000 !important; border-radius: 16px; padding: 24px; box-shadow: 6px 6px 0 #000; background: #fff; }
+  html[data-style="brutal"] .skill:nth-child(2) { background: #3bceac; }
+  html[data-style="brutal"] .skill:nth-child(3) { background: #ffd23f; }
+  html[data-style="brutal"] .skill:nth-child(4) { background: #b892ff; }
+  html[data-style="brutal"] .skill-wide { grid-column: 1 / -1; background: #ee4266; }
+  html[data-style="brutal"] .skill-wide .chip { background: #fff; }
+
+  /* ---------- TERMINAL: one console window, projects as a listing ---------- */
+  html[data-style="terminal"] .frame-wrap { max-width: 980px; }
+  html[data-style="terminal"] .frame { border: 1px solid var(--hair); margin: 26px 0 40px; position: relative; padding-top: 34px; }
+  html[data-style="terminal"] .frame::before {
+    content: "●  ●  ●     pran@os: ~/portfolio"; position: absolute; top: 0; left: 0; right: 0; height: 34px;
+    display: flex; align-items: center; padding: 0 14px; font: 500 13px/1 "IBM Plex Mono", monospace; color: var(--muted);
+    border-bottom: 1px solid var(--hair); background: rgba(57,255,106,.04); letter-spacing: .04em;
+  }
+  html[data-style="terminal"] .hero { grid-template-columns: 1fr 200px; align-items: start; }
+  html[data-style="terminal"] .work-grid { grid-template-columns: 1fr; gap: 10px; }
+  html[data-style="terminal"] .card { grid-template-columns: 220px 1fr; align-items: center; gap: 22px; }
+  html[data-style="terminal"] .card .card-row { padding: 0; }
+  html[data-style="terminal"] .card .card-row h3 { font-size: 34px; }
+  html[data-style="terminal"] .case, html[data-style="terminal"] .case.flip { grid-template-columns: 1fr; }
+  html[data-style="terminal"] .case.flip .case-media { order: 0; }
+  html[data-style="terminal"] .about { grid-template-columns: 1fr; }
+
+  /* ---------- SYNTHWAVE: centred over the sun, cards tilt in 3D ---------- */
+  html[data-style="synth"] .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  html[data-style="synth"] .hero-copy { justify-items: center; }
+  html[data-style="synth"] .hero-copy .lead { max-width: 44ch !important; }
+  html[data-style="synth"] .hero-ctas { justify-content: center; }
+  html[data-style="synth"] .portrait { width: 240px; order: -1; }
+  html[data-style="synth"] .portrait-tag { display: none; }
+  html[data-style="synth"] .sec-head { flex-direction: column; align-items: center; text-align: center; }
+  html[data-style="synth"] .sec-head > div { justify-items: center; }
+  html[data-style="synth"] .work-grid { perspective: 1400px; }
+  html[data-style="synth"] .card { transition: transform .5s cubic-bezier(.16,1,.3,1), box-shadow .4s, border-color .4s; }
+  html[data-style="synth"] .card:hover { transform: rotateX(8deg) rotateY(-6deg) translateY(-6px); }
+
+  /* ---------- CLAY: centred and bubbly, two big columns ---------- */
+  html[data-style="clay"] .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  html[data-style="clay"] .hero-copy { justify-items: center; }
+  html[data-style="clay"] .hero-copy .lead { max-width: 44ch !important; }
+  html[data-style="clay"] .hero-ctas { justify-content: center; }
+  html[data-style="clay"] .portrait { order: -1; width: 230px; border-radius: 50%; }
+  html[data-style="clay"] .portrait-tag { display: none; }
+  html[data-style="clay"] .sec-head { flex-direction: column; align-items: center; text-align: center; }
+  html[data-style="clay"] .sec-head > div { justify-items: center; }
+  html[data-style="clay"] .work-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  html[data-style="clay"] .skills { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  html[data-style="clay"] .skill { grid-template-columns: 1fr; }
+  html[data-style="clay"] .skill-wide { grid-column: 1 / -1; }
+
+  /* ---------- BLUEPRINT: drawing sheets ---------- */
+  html[data-style="blueprint"] .work-grid { counter-reset: dwg; }
+  html[data-style="blueprint"] .work-grid > .card { counter-increment: dwg; }
+  html[data-style="blueprint"] .work-grid > .card .media::before {
+    content: "DWG-" counter(dwg, decimal-leading-zero); position: absolute; left: 10px; top: 10px; z-index: 3;
+    font: 700 11px/1 "Space Mono", monospace; color: #0b3b8c; background: #ffd166; padding: 4px 6px;
+  }
+  html[data-style="blueprint"] .hero-meta { position: relative; margin-top: 64px; }
+  html[data-style="blueprint"] .hero-meta::before {
+    content: "TITLE BLOCK  ·  SHEET 1 OF 1  ·  SCALE 1:1"; position: absolute; left: -1px; top: -26px;
+    font: 700 11px/1 "Space Mono", monospace; letter-spacing: .08em; color: #ffd166;
+  }
+  html[data-style="blueprint"] .sec-head h2 { position: relative; padding-bottom: 18px; }
+  html[data-style="blueprint"] .sec-head h2::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+    border-left: 1px solid #eef4ff; border-right: 1px solid #eef4ff;
+    background: linear-gradient(#eef4ff, #eef4ff) center / 100% 1px no-repeat;
+  }
+  html[data-style="blueprint"] .case, html[data-style="blueprint"] .case.flip { grid-template-columns: 1.1fr .9fr; }
+}

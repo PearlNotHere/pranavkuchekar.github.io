@@ -1223,8 +1223,9 @@
     } else {
       items.forEach((el) => io.observe(el));
     }
-    worker(PRANAV, 150);
-    worker(CLAUDE, 450);
+    const sw = root.classList.contains("sw-in") ? 480 : 0;
+    worker(PRANAV, 150 + sw);
+    worker(CLAUDE, 450 + sw);
   };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start, start);
 })();

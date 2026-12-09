@@ -17,13 +17,26 @@
       if (on) requestAnimationFrame(() => { bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2; });
       b.addEventListener("click", () => {
         if (b.dataset.style === style) return;
-        try { localStorage.setItem("pk-style", b.dataset.style); } catch (e) {}
-        root.classList.add("style-switching");
+        const to = b.dataset.style;
+        try { localStorage.setItem("pk-style", to); } catch (e) {}
         const u = new URL(location.href);
         const hadParam = u.searchParams.has("style");
         u.searchParams.delete("style");
-        // reload so the new style plays its own load animation
-        setTimeout(() => (hadParam ? location.replace(u.toString()) : location.reload()), 160);
+        const go = () => (hadParam ? location.replace(u.toString()) : location.reload());
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) { go(); return; }
+        // a circle in the new style's look grows from the button, then the page reloads into it
+        const r = b.getBoundingClientRect();
+        const label = b.textContent.trim();
+        const ov = document.createElement("div");
+        ov.className = "sw-overlay";
+        ov.dataset.to = to;
+        ov.style.setProperty("--sw-x", r.left + r.width / 2 + "px");
+        ov.style.setProperty("--sw-y", r.top + r.height / 2 + "px");
+        ov.innerHTML = "<span></span>";
+        ov.firstChild.textContent = label;
+        document.body.appendChild(ov);
+        try { sessionStorage.setItem("pk-switch", JSON.stringify({ l: label })); } catch (e) {}
+        setTimeout(go, 620);
       });
     });
   }
@@ -167,6 +180,18 @@
       el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
       el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
     }, { passive: true });
+  }
+
+  /* arriving from a style switch: the circle shrinks back into this style's button */
+  const SWITCHED = root.classList.contains("sw-in");
+  if (SWITCHED) {
+    const on = document.querySelector('.sb-opt[aria-pressed="true"]');
+    if (on) {
+      const r = on.getBoundingClientRect();
+      root.style.setProperty("--sw-x", r.left + r.width / 2 + "px");
+      root.style.setProperty("--sw-y", r.top + r.height / 2 + "px");
+    }
+    setTimeout(() => root.classList.remove("sw-in"), 900);
   }
 
   const FINAL = new URLSearchParams(location.search).has("final") || !root.classList.contains("lb");
@@ -322,6 +347,6 @@
     setTimeout(() => box.remove(), 400);
   }
 
-  const go = () => (style === "terminal" ? boot().then(start) : start());
+  const go = () => setTimeout(() => (style === "terminal" ? boot().then(start) : start()), SWITCHED ? 480 : 0);
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go, go);
 })();
