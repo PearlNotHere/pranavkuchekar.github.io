@@ -8,6 +8,16 @@
   const STYLES = ["studio", "glass", "pop", "sketch", "brutal", "terminal", "synth", "clay", "blueprint"];
   const style = STYLES.includes(root.dataset.style) ? root.dataset.style : "studio";
 
+  /* load this style's own web fonts before anything is revealed, so no text shows in a fallback font first */
+  const fontsReady = (() => {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    const cs = getComputedStyle(root), fams = new Set(), loads = [];
+    ["--f-display", "--f-ui", "--f-mono"].forEach((v) => (cs.getPropertyValue(v).match(/"[^"]+"/g) || []).forEach((f) => fams.add(f)));
+    fams.forEach((f) => ["400", "500", "600", "700"].forEach((w) => loads.push(document.fonts.load(w + " 1em " + f).catch(() => {}))));
+    return Promise.race([Promise.all(loads).then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 2500))]);
+  })();
+  window.__pkFonts = fontsReady;
+
   /* ---------------- style bar ---------------- */
   const bar = document.querySelector(".stylebar");
   if (bar) {
@@ -191,7 +201,10 @@
       root.style.setProperty("--sw-x", r.left + r.width / 2 + "px");
       root.style.setProperty("--sw-y", r.top + r.height / 2 + "px");
     }
-    setTimeout(() => root.classList.remove("sw-in"), 900);
+    fontsReady.then(() => {
+      root.classList.add("sw-go");
+      setTimeout(() => root.classList.remove("sw-in", "sw-go"), 900);
+    });
   }
 
   const FINAL = new URLSearchParams(location.search).has("final") || !root.classList.contains("lb");
@@ -348,5 +361,5 @@
   }
 
   const go = () => setTimeout(() => (style === "terminal" ? boot().then(start) : start()), SWITCHED ? 480 : 0);
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go, go);
+  fontsReady.then(go, go);
 })();

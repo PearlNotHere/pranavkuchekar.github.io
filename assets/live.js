@@ -1227,5 +1227,5 @@
     worker(PRANAV, 150 + sw);
     worker(CLAUDE, 450 + sw);
   };
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start, start);
+  (window.__pkFonts || (document.fonts && document.fonts.ready) || Promise.resolve()).then(start, start);
 })();
