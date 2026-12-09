@@ -581,11 +581,10 @@ html:not([data-style]) body { background: #0b0b0b; }
 
 /* Glass: vivid liquid wallpaper */
 .bg-live.glass { background: radial-gradient(120% 90% at 50% 120%, #1b1466 0%, #0a1030 60%); }
-.bg-live.glass .blob { border-radius: 50%; filter: blur(70px); opacity: .85; mix-blend-mode: screen; }
+.bg-live.glass .blob { border-radius: 50%; filter: blur(80px); opacity: .55; mix-blend-mode: screen; }
 .bg-live.glass .b1 { width: 55vmax; height: 55vmax; left: -12vmax; top: -18vmax; background: #6a4dff; animation: bg-orbit 22s ease-in-out infinite alternate; }
 .bg-live.glass .b2 { width: 48vmax; height: 48vmax; right: -14vmax; top: -6vmax; background: #00b8ff; animation: bg-orbit 27s ease-in-out infinite alternate-reverse; }
 .bg-live.glass .b3 { width: 50vmax; height: 50vmax; left: 18vw; bottom: -26vmax; background: #ff3d8b; animation: bg-orbit 31s ease-in-out infinite alternate; }
-.bg-live.glass .b4 { width: 34vmax; height: 34vmax; right: 8vw; bottom: -8vmax; background: #ff8a3d; animation: bg-orbit 25s ease-in-out infinite alternate-reverse; }
 
 /* Pop Art: drifting halftone + floating comic shapes */
 .bg-live.pop .dots { inset: -60px; background-image: radial-gradient(rgba(255,45,45,.22) 2px, transparent 2.4px); background-size: 26px 26px; animation: bg-slide-pop 18s linear infinite; }
@@ -645,3 +644,32 @@ html:not([data-style]) body { background: #0b0b0b; }
 @media (prefers-reduced-motion: reduce) {
   .bg-live, .bg-live * { animation: none !important; }
 }
+
+/* Glass: the liquid layer */
+.bg-live.glass canvas.liquid { inset: 0; width: 100%; height: 100%; filter: blur(5px) saturate(1.15); opacity: .92; }
+/* refracting glass (Chromium): bend the liquid behind each panel, keep the frost */
+html.lg-refract[data-style="glass"] .card, html.lg-refract[data-style="glass"] .hero-meta, html.lg-refract[data-style="glass"] .facts,
+html.lg-refract[data-style="glass"] .skill, html.lg-refract[data-style="glass"] .xp-row, html.lg-refract[data-style="glass"] .pmetas,
+html.lg-refract[data-style="glass"] .pnext-link, html.lg-refract[data-style="glass"] .tb, html.lg-refract[data-style="glass"] .stylebar {
+  backdrop-filter: url(#lg-refract) saturate(180%) brightness(1.08);
+}
+/* edge lensing: brighter rim where real glass bends the light */
+html[data-style="glass"] .card, html[data-style="glass"] .tb, html[data-style="glass"] .stylebar {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(255,255,255,.18), inset 1px 0 0 rgba(255,255,255,.22), inset -1px 0 0 rgba(255,255,255,.22),
+              inset 0 0 22px rgba(255,255,255,.08), 0 18px 50px rgba(4,8,36,.38);
+}
+
+/* Synthwave: a setting sun with real cut-out bands that widen toward the horizon */
+.bg-live.synth .sun {
+  width: min(48vw, 480px); aspect-ratio: 1; left: 50%; top: 70%; transform: translate(-50%, -86%); border-radius: 50%;
+  background: linear-gradient(#ffe66d 0%, #ffb347 35%, #ff5e8a 62%, #ff3ec8 85%);
+  box-shadow: none; filter: drop-shadow(0 0 40px rgba(255,62,200,.55)) drop-shadow(0 0 90px rgba(255,140,60,.35));
+  -webkit-mask-image: linear-gradient(#000 0 48%, transparent 48% 50%, #000 50% 57%, transparent 57% 60%, #000 60% 66%, transparent 66% 70.5%, #000 70.5% 76%, transparent 76% 81.5%, #000 81.5% 86%, transparent 86% 93%, #000 93% 100%);
+          mask-image: linear-gradient(#000 0 48%, transparent 48% 50%, #000 50% 57%, transparent 57% 60%, #000 60% 66%, transparent 66% 70.5%, #000 70.5% 76%, transparent 76% 81.5%, #000 81.5% 86%, transparent 86% 93%, #000 93% 100%);
+  animation: sy-sun 6s ease-in-out infinite alternate;
+}
+.bg-live.synth .sun::after { content: none; }
+@keyframes sy-sun { to { transform: translate(-50%, -82%); filter: drop-shadow(0 0 55px rgba(255,62,200,.7)) drop-shadow(0 0 110px rgba(255,140,60,.45)); } }
+.bg-live.synth .floor { left: 0; right: 0; top: 70%; bottom: 0; background: linear-gradient(#12002b, #0b0020); }
+.bg-live.synth .grid { box-shadow: none; }
+.bg-live.synth .floor::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: #ff3ec8; box-shadow: 0 0 18px 4px rgba(255,62,200,.75); }

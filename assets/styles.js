@@ -38,9 +38,9 @@
     const at = (cls, css) => `<i class="${cls}" style="${css}"></i>`;
     const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
     if (style === "studio") bg.innerHTML = at("dots", "") + at("spot s1", "") + at("spot s2", "");
-    if (style === "glass") bg.innerHTML = ["b1", "b2", "b3", "b4"].map((b) => at("blob " + b, "")).join("");
+    if (style === "glass") { bg.innerHTML = ["b1", "b2", "b3"].map((b) => at("blob " + b, "")).join(""); liquid(bg); }
     if (style === "clay") bg.innerHTML = ["b1", "b2", "b3", "b4"].map((b) => at("blob " + b, "")).join("");
-    if (style === "synth") bg.innerHTML = at("stars", "") + at("sun", "") + at("grid", "");
+    if (style === "synth") bg.innerHTML = at("stars", "") + at("sun", "") + at("floor", "") + at("grid", "");
     if (style === "pop") {
       const spots = [["star", "left:-46px;top:30vh"], ["bolt", "right:-30px;top:40vh"], ["ring", "left:-50px;bottom:10vh"], ["star", "right:-20px;bottom:6vh;width:80px;height:80px"], ["bolt", "left:46vw;bottom:-30px;width:70px;height:70px"]];
       bg.innerHTML = at("dots", "") + spots.map(([k, pos], i) => at("shape " + k, `${pos};animation:bg-bob ${rnd(7, 11)}s ease-in-out ${-i}s infinite`)).join("");
@@ -85,7 +85,79 @@
     }
     document.body.prepend(bg);
   }
+
+  /* Glass: a slow liquid of merging colour blobs (metaballs), drawn small and scaled up smoothly */
+  function liquid(bg) {
+    const c = document.createElement("canvas");
+    c.className = "liquid";
+    bg.appendChild(c);
+    const ctx = c.getContext("2d", { alpha: true });
+    const SCALE = 7;
+    const COLORS = [[123, 92, 255], [0, 194, 255], [255, 79, 163], [255, 154, 61], [61, 107, 255], [180, 90, 255], [0, 230, 200]];
+    let W = 0, H = 0, img = null, blobs = [];
+    const size = () => {
+      W = Math.max(40, Math.ceil(innerWidth / SCALE)); H = Math.max(40, Math.ceil(innerHeight / SCALE));
+      c.width = W; c.height = H; img = ctx.createImageData(W, H);
+      if (!blobs.length) blobs = COLORS.map((col, i) => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+        r: H * (0.13 + Math.random() * 0.1), col, ph: i * 1.3,
+      }));
+    };
+    size(); addEventListener("resize", size);
+    let last = 0, t0 = performance.now();
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = (t) => {
+      if (!still) requestAnimationFrame(frame);
+      if (document.hidden || t - last < 40) return;
+      last = t;
+      const time = (t - t0) / 1000, d = img.data;
+      for (const b of blobs) {
+        b.x += b.vx + Math.sin(time * 0.3 + b.ph) * 0.08; b.y += b.vy + Math.cos(time * 0.27 + b.ph) * 0.08;
+        if (b.x < -b.r * 0.4 || b.x > W + b.r * 0.4) b.vx *= -1;
+        if (b.y < -b.r * 0.4 || b.y > H + b.r * 0.4) b.vy *= -1;
+        b.rr = b.r * (1 + Math.sin(time * 0.6 + b.ph) * 0.12);
+      }
+      let i = 0;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++, i += 4) {
+          let f = 0, R = 0, G = 0, B = 0;
+          for (const b of blobs) {
+            const dx = x - b.x, dy = y - b.y;
+            const v = (b.rr * b.rr) / (dx * dx + dy * dy + 1);
+            f += v; R += b.col[0] * v; G += b.col[1] * v; B += b.col[2] * v;
+          }
+          if (f < 0.85) { d[i + 3] = 0; continue; }
+          const a = Math.min(1, (f - 0.85) / 0.35);
+          const lit = Math.min(1.25, 0.85 + f * 0.08);           // brighter where blobs pile up
+          d[i] = Math.min(255, (R / f) * lit); d[i + 1] = Math.min(255, (G / f) * lit); d[i + 2] = Math.min(255, (B / f) * lit);
+          d[i + 3] = a * 235;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    };
+    requestAnimationFrame(frame);
+  }
   if (!bot) buildBackground();
+
+
+  /* Glass: panels refract the moving liquid behind them (Chromium supports SVG filters in backdrop-filter) */
+  if (style === "glass" && !bot) {
+    const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+    const chromium = brands.some((b) => /Chromium|Google Chrome|Microsoft Edge/.test(b.brand));
+    if (chromium) {
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.setAttribute("aria-hidden", "true");
+      defs.style.position = "absolute";
+      defs.innerHTML = '<filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+        '<feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="7" result="n">' +
+        '<animate attributeName="baseFrequency" dur="18s" values="0.006 0.009;0.009 0.006;0.006 0.009" repeatCount="indefinite"/></feTurbulence>' +
+        '<feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
+        '<feGaussianBlur in="d" stdDeviation="7"/></filter>';
+      document.body.appendChild(defs);
+      root.classList.add("lg-refract");
+    }
+  }
 
   /* Glass: the specular light follows the pointer across surfaces */
   if (style === "glass") {
