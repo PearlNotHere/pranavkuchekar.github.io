@@ -5,7 +5,7 @@
 (() => {
   "use strict";
   const root = document.documentElement;
-  const STYLES = ["studio", "glass", "pop", "sketch", "brutal", "terminal"];
+  const STYLES = ["studio", "glass", "pop", "sketch", "brutal", "terminal", "synth", "clay", "blueprint"];
   const style = STYLES.includes(root.dataset.style) ? root.dataset.style : "studio";
 
   /* ---------------- style bar ---------------- */
@@ -28,6 +28,76 @@
     });
   }
 
+
+  /* ---------------- live background, one per style ---------------- */
+  const bot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent || "");
+  function buildBackground() {
+    const bg = document.createElement("div");
+    bg.className = "bg-live " + style;
+    bg.setAttribute("aria-hidden", "true");
+    const at = (cls, css) => `<i class="${cls}" style="${css}"></i>`;
+    const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
+    if (style === "studio") bg.innerHTML = at("dots", "") + at("spot s1", "") + at("spot s2", "");
+    if (style === "glass") bg.innerHTML = ["b1", "b2", "b3", "b4"].map((b) => at("blob " + b, "")).join("");
+    if (style === "clay") bg.innerHTML = ["b1", "b2", "b3", "b4"].map((b) => at("blob " + b, "")).join("");
+    if (style === "synth") bg.innerHTML = at("stars", "") + at("sun", "") + at("grid", "");
+    if (style === "pop") {
+      const spots = [["star", "left:-46px;top:30vh"], ["bolt", "right:-30px;top:40vh"], ["ring", "left:-50px;bottom:10vh"], ["star", "right:-20px;bottom:6vh;width:80px;height:80px"], ["bolt", "left:46vw;bottom:-30px;width:70px;height:70px"]];
+      bg.innerHTML = at("dots", "") + spots.map(([k, pos], i) => at("shape " + k, `${pos};animation:bg-bob ${rnd(7, 11)}s ease-in-out ${-i}s infinite`)).join("");
+    }
+    if (style === "brutal") {
+      const spots = [["circle", "left:-90px;top:30vh;width:140px;height:140px"], ["square", "right:-30px;top:12vh;width:110px;height:110px;transform:rotate(12deg)"], ["tri", "left:-50px;bottom:4vh;width:120px;height:110px"], ["plus", "right:-30px;bottom:14vh;width:90px;height:90px"]];
+      bg.innerHTML = spots.map(([k, pos], i) => at("shape " + k, `${pos};animation-delay:${-i * 3}s`)).join("");
+    }
+    if (style === "sketch") {
+      const D = ["M10 60 Q30 10 50 60 T90 60", "M50 10 L61 40 L94 40 L67 60 L78 92 L50 72 L22 92 L33 60 L6 40 L39 40 Z",
+                 "M50 50 m-4 0 a4 4 0 1 0 8 0 a8 8 0 1 0 -16 0 a14 14 0 1 0 28 0 a20 20 0 1 0 -40 0", "M10 70 Q40 72 70 40 M58 38 L72 38 L70 52",
+                 "M25 70 a15 15 0 0 1 2-30 a20 20 0 0 1 38-6 a15 15 0 0 1 12 36 Z", "M50 85 C10 55 15 20 40 25 C46 26 50 32 50 36 C50 32 54 26 60 25 C85 20 90 55 50 85 Z"];
+      const pos = ["left:1.5vw;top:18vh", "right:2vw;top:26vh", "left:2vw;top:58vh", "right:3vw;top:66vh", "left:3vw;bottom:4vh", "right:2.5vw;bottom:2vh"];
+      bg.innerHTML = D.map((d, i) => `<svg viewBox="0 0 100 100" style="${pos[i]}"><path pathLength="1" d="${d}" style="animation-delay:${i * 1.4}s"/></svg>`).join("");
+    }
+    if (style === "blueprint") {
+      const circ = (sz, pos, dur) => `<svg viewBox="0 0 200 200" style="${pos};width:${sz}px;height:${sz}px;animation-duration:${dur}s">
+        <circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="62" stroke-dasharray="4 6"/><line x1="0" y1="100" x2="200" y2="100"/><line x1="100" y1="0" x2="100" y2="200"/>
+        ${Array.from({ length: 24 }, (_, k) => { const a = (k * 15 * Math.PI) / 180; return `<line x1="${100 + 88 * Math.cos(a)}" y1="${100 + 88 * Math.sin(a)}" x2="${100 + 96 * Math.cos(a)}" y2="${100 + 96 * Math.sin(a)}"/>`; }).join("")}</svg>`;
+      bg.innerHTML = at("grid", "") + circ(360, "right:-90px;top:12vh", 70) + circ(240, "left:-70px;bottom:6vh", 90);
+    }
+    if (style === "terminal") {
+      const c = document.createElement("canvas");
+      bg.appendChild(c);
+      const ctx = c.getContext("2d");
+      const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノ<>/{}#$%";
+      let cols = [], fs = 16, last = 0;
+      const size = () => { c.width = innerWidth; c.height = innerHeight; cols = Array.from({ length: Math.ceil(innerWidth / fs) }, () => Math.random() * -50); };
+      size(); addEventListener("resize", size);
+      const tick = (t) => {
+        requestAnimationFrame(tick);
+        if (document.hidden || t - last < 60) return;
+        last = t;
+        ctx.fillStyle = "rgba(3,10,4,.18)"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "#39ff6a"; ctx.font = fs + "px monospace";
+        cols.forEach((y, i) => {
+          ctx.fillText(chars[(Math.random() * chars.length) | 0], i * fs, y * fs);
+          cols[i] = y * fs > c.height && Math.random() > 0.975 ? 0 : y + 1;
+        });
+      };
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(tick);
+    }
+    document.body.prepend(bg);
+  }
+  if (!bot) buildBackground();
+
+  /* Glass: the specular light follows the pointer across surfaces */
+  if (style === "glass") {
+    addEventListener("pointermove", (e) => {
+      const el = e.target.closest && e.target.closest(".card, .btn, .xp-row, .skill, .pnext-link");
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+      el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+    }, { passive: true });
+  }
+
   const FINAL = new URLSearchParams(location.search).has("final") || !root.classList.contains("lb");
   if (style === "studio" || FINAL) return;
   window.__lb = true;
@@ -35,7 +105,7 @@
   const items = [...document.querySelectorAll("[data-b]")];
   items.forEach((el, i) => (el.__i = i));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const STEP = { glass: 70, pop: 90, sketch: 110, brutal: 60, terminal: 50 }[style];
+  const STEP = { glass: 70, pop: 90, sketch: 110, brutal: 60, terminal: 50, synth: 80, clay: 75, blueprint: 70 }[style];
   const MAX = 1100;
 
   /* ---------------- per-style extras ---------------- */
@@ -65,6 +135,15 @@
         el.appendChild(b);
         setTimeout(() => b.remove(), 1400);
       }, delay + 260);
+    },
+    blueprint(el) {
+      if (!el.matches(".card, .case-media, .pslide, .portrait, .hero-meta") || el.querySelector(":scope > .bp-line")) return;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "bp-line"); svg.setAttribute("viewBox", "0 0 100 100");
+      svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML = '<path pathLength="1" d="M0 0 H100 V100 H0 Z"/><path pathLength="1" d="M-6 0 H106 M-6 100 H106 M0 -6 V106 M100 -6 V106" style="opacity:.5"/>';
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      el.appendChild(svg);
     },
     sketch(el) {
       if (!el.matches(SKETCH_FRAMES) || el.querySelector(":scope > .sk-line")) return;
