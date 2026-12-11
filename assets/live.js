@@ -116,7 +116,7 @@
   }
 
   // other styles have their own load animation (assets/styles.js)
-  if (/^(glass|pop|sketch|brutal|terminal|synth|clay|blueprint)$/.test(root.dataset.style || "")) return;
+  if (/^(sketch|brutal)$/.test(root.dataset.style || "")) return;
 
   /* ---------------- Split text into reveal units ---------------- */
   function split(el) {
