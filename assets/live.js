@@ -207,6 +207,7 @@
     return clampPt(x, y);
   }
   function inView(el, margin = 0) {
+    if (el.closest("[data-far]")) return false;   // world.js: stations still flying in
     const r = el.getBoundingClientRect();
     return r.bottom > TOP() + margin && r.top < innerHeight - margin && r.width > 0;
   }

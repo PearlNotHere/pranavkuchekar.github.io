@@ -286,117 +286,115 @@ html.lite .bg-live.sketch path { stroke-dashoffset: 0; opacity: .45; }
 
 
 /* ==========================================================
-   MOTION (motion.js + GSAP). html.gs is set only when GSAP runs;
-   without it the CSS reveal above still plays.
+   PAGE CHANGES: the camera keeps flying forward into the next page
    ========================================================== */
-html.gs.lb[data-style] [data-b].is-built { animation: none !important; }
-.mx-w { display: inline-block; white-space: nowrap; }
-.mx-l { display: inline-block; will-change: transform; }
-
-/* ---------- page + style changes: cross-document View Transitions, one per style ---------- */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
-::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; backface-visibility: hidden; }
+::view-transition-old(root) { z-index: 2; animation: vt-past .7s cubic-bezier(.6,0,.4,1) both; }
+::view-transition-new(root) { animation: vt-arrive .8s cubic-bezier(.5,0,.2,1) both; }
+@keyframes vt-past { to { transform: perspective(900px) translateZ(560px); opacity: 0; } }
+@keyframes vt-arrive { from { transform: perspective(900px) translateZ(-1600px); opacity: 0; } 35% { opacity: 1; } to { transform: none; } }
+html:not([data-style])::view-transition { background: #050505 radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.5px) 0 0 / 22px 22px; }
+html[data-style="sketch"]::view-transition { background: #d9ccb0; }
+html[data-style="brutal"]::view-transition { background: #ffd43b; }
 
-/* Studio: the page shrinks into a Figma frame, the canvas pans, the next frame swings in */
-html:not([data-style])::view-transition { background: #1e1e1e radial-gradient(rgba(255,255,255,.1) 1px, transparent 1.5px) 0 0 / 22px 22px; }
-html:not([data-style])::view-transition-old(root),
-html:not([data-style])::view-transition-new(root) { box-shadow: 0 0 0 2px #0d99ff, 0 40px 90px rgba(0,0,0,.6); }
-html:not([data-style])::view-transition-old(root) { animation: vt-st-out .9s cubic-bezier(.65,0,.35,1) both; }
-html:not([data-style])::view-transition-new(root) { animation: vt-st-in .95s .05s cubic-bezier(.65,0,.35,1) both; }
-@keyframes vt-st-out {
-  0% { transform: none; }
-  45% { transform: perspective(1600px) scale(.6) rotateX(14deg) rotateY(-10deg); }
-  100% { transform: perspective(1600px) translateX(-115vw) scale(.6) rotateX(6deg) rotateY(-30deg); }
+/* ==========================================================
+   WORLD (world.js): the page is a 3D space, sections are stations
+   ========================================================== */
+html.world .canvas { padding-bottom: 0; }
+html.world .frame-wrap { max-width: none; }
+html.world .frame {
+  position: sticky; top: var(--tb-h);
+  height: calc(100vh - var(--tb-h)); height: calc(100dvh - var(--tb-h));
+  overflow: hidden; perspective: 1100px; perspective-origin: 50% 40%;
+  background: var(--w-bg, #050505);
 }
-@keyframes vt-st-in {
-  0% { transform: perspective(1600px) translateX(115vw) scale(.6) rotateX(6deg) rotateY(30deg); }
-  55% { transform: perspective(1600px) scale(.6) rotateX(14deg) rotateY(10deg); }
-  100% { transform: none; }
+.w-cam { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50% 0; }
+html.world .w-st {
+  position: absolute; top: 0; left: 0; right: 0; margin: 0 auto;
+  width: min(1240px, calc(100% - 56px));
+  border: 0; background: var(--w-panel, #0b0b0b);
+  backface-visibility: hidden; will-change: transform, opacity;
+}
+html.world .w-st .foot { padding-left: 0; padding-right: 0; }
+.w-tag { display: none; }
+html.world .w-tag { display: block; position: absolute; left: 0; bottom: 100%; margin-bottom: 10px; white-space: nowrap; pointer-events: none; }
+.w-floor { display: none; }
+html.world .w-floor {
+  display: block; position: absolute; left: 50%; top: 50%;
+  width: 360vw; height: 360vw; margin: -180vw 0 0 -180vw;
+  transform: translate3d(0, 62vh, -170vw) rotateX(90deg);
+  pointer-events: none;
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent);
+}
+.w-num { position: absolute; left: 50%; top: 50%; margin: -.5em 0 0 -.62em; pointer-events: none; line-height: 1; }
+html.w-drag, html.w-drag * { cursor: grabbing !important; user-select: none !important; }
+
+/* diving into a project */
+.w-dove { position: relative; z-index: 50; transition: transform .62s cubic-bezier(.7,0,.25,1); }
+html.w-dive .w-st:has(.w-dove) .sec-head, html.w-dive .w-st:has(.w-dove) .w-tag,
+html.w-dive .w-st:has(.w-dove) .card:not(.w-dove) { opacity: 0; transition: opacity .3s; }
+
+/* station rail */
+.w-hud { display: none; }
+html.world .w-hud {
+  display: flex; flex-direction: column; gap: 2px; position: fixed; z-index: 65;
+  right: 18px; top: 50%; transform: translateY(-50%); padding: 8px;
+}
+.w-hud button { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: inherit; }
+.w-hud button i { font-style: normal; opacity: .6; font-size: .85em; }
+.w-hud button span { white-space: nowrap; }
+.w-hud button[aria-current] i { opacity: 1; }
+.w-z { padding: 4px 10px 8px; font-size: 11px; letter-spacing: .04em; white-space: nowrap; opacity: .7; font-variant-numeric: tabular-nums; }
+/* the rail stays a slim column of numbers; names slide out on hover (always shown on very wide screens) */
+@media (max-width: 1599px) {
+  html.world .w-hud:not(:hover):not(:focus-within) button span, html.world .w-hud:not(:hover):not(:focus-within) .w-z { display: none; }
+}
+@media (max-width: 1100px) {
+  html.world .w-hud { right: 8px; padding: 4px; }
+  html.world .w-hud button { padding: 6px 7px; }
+}
+@media (max-width: 760px) {
+  html.world .w-st { width: calc(100% - 24px); }
+  html.world .w-hud { display: none; }
 }
 
-/* Sketch: the old page is a notebook sheet that turns over on its left edge */
-html[data-style="sketch"]::view-transition { background: #e8e0cc; }
-html[data-style="sketch"]::view-transition-old(root) {
-  z-index: 2; transform-origin: 0 50%; box-shadow: 14px 0 40px rgba(0,0,0,.25);
-  animation: vt-sk-out .95s cubic-bezier(.55,.05,.35,1) both;
+/* ---------- Studio: frames floating over an endless dotted canvas ---------- */
+html.world:not([data-style]) .frame { --w-bg: #1e1e1e; background-image: radial-gradient(rgba(255,255,255,.13) 1px, transparent 1.4px); background-size: 22px 22px; }
+html.world:not([data-style]) .w-st {
+  --w-panel: #0b0b0b; border-radius: 18px;
+  box-shadow: 0 0 0 1px #232323, 0 40px 120px rgba(0,0,0,.7);
+  outline: 2px solid rgb(13 153 255 / calc(var(--ahead, 0) * 1.4)); outline-offset: 6px;
 }
-html[data-style="sketch"]::view-transition-new(root) { animation: vt-sk-in .95s ease both; }
-@keyframes vt-sk-out { 0% { transform: perspective(2400px) rotateY(0); filter: brightness(1); } 100% { transform: perspective(2400px) rotateY(-118deg); filter: brightness(.72); } }
-@keyframes vt-sk-in { from { filter: brightness(.8); } to { filter: none; } }
+html.world:not([data-style]) .w-tag { font: 500 12px/1 var(--f-ui, Inter, sans-serif); color: #8a8a8a; }
+html.world:not([data-style]) .w-tag b { color: #0d99ff; font-weight: 600; margin-right: 2px; }
+html.world:not([data-style]) .w-floor { background: radial-gradient(rgba(13,153,255,.55) 1.6px, transparent 2.2px) 0 0 / 70px 70px; }
+html.world:not([data-style]) .w-hud { background: rgba(18,18,18,.86); border: 1px solid #2a2a2a; border-radius: 12px; color: #8a8a8a; font: 500 12px/1 var(--f-ui, Inter, sans-serif); backdrop-filter: blur(10px); }
+html.world:not([data-style]) .w-hud button:hover { color: #fff; }
+html.world:not([data-style]) .w-hud button[aria-current] { background: rgba(13,153,255,.16); color: #fff; }
+html.world:not([data-style]) .w-hud button[aria-current] i { color: #0d99ff; }
 
-/* Brutalist: the new page is a heavy slab that swings down on its top hinge and slams shut */
-html[data-style="brutal"]::view-transition { background: #000; }
-html[data-style="brutal"]::view-transition-new(root) { z-index: 2; transform-origin: 50% 0; animation: vt-br-in .9s both; }
-html[data-style="brutal"]::view-transition-old(root) { animation: vt-br-old .9s both; }
-html[data-style="brutal"]::view-transition-image-pair(root) { animation: vt-br-shake .9s both; }
-@keyframes vt-br-in {
-  0% { transform: perspective(1400px) rotateX(88deg); animation-timing-function: cubic-bezier(.55,0,1,.45); }
-  52% { transform: perspective(1400px) rotateX(0); animation-timing-function: ease-out; }
-  64% { transform: perspective(1400px) rotateX(9deg); animation-timing-function: ease-in; }
-  76% { transform: perspective(1400px) rotateX(0); animation-timing-function: ease-out; }
-  85% { transform: perspective(1400px) rotateX(2.5deg); animation-timing-function: ease-in; }
-  100% { transform: perspective(1400px) rotateX(0); }
+/* ---------- Sketch: pages on a desk that pop up as you arrive ---------- */
+html.world[data-style="sketch"] .frame { --w-bg: #d9ccb0; }
+html.world[data-style="sketch"] .w-st {
+  --w-panel: #fbf8f1; transform-origin: 50% 100%;
+  background-image: repeating-linear-gradient(0deg, transparent 0 31px, rgba(42,91,215,.13) 31px 32px);
+  border: 2px solid #2b2b2b; border-radius: 6px 14px 8px 12px; box-shadow: 7px 9px 0 rgba(43,43,43,.22);
 }
-@keyframes vt-br-old { 0% { transform: none; filter: none; } 52%, 100% { transform: scale(.95); filter: brightness(.5); } }
-@keyframes vt-br-shake {
-  0%, 51% { transform: none; } 55% { transform: translate(-12px, 9px); } 60% { transform: translate(9px, -6px); }
-  66% { transform: translate(-5px, 3px); } 73% { transform: translate(3px, -2px); } 80%, 100% { transform: none; }
-}
+html.world[data-style="sketch"] .w-tag { margin-bottom: -2px; left: 22px; padding: 6px 14px 8px; background: #ffe066; border: 2px solid #2b2b2b; border-bottom: 0; border-radius: 10px 12px 0 0; font: 500 18px/1 "Patrick Hand", cursive; color: #2b2b2b; }
+html.world[data-style="sketch"] .w-tag b { font: 700 22px/1 Caveat, cursive; }
+html.world[data-style="sketch"] .w-floor { background: repeating-linear-gradient(0deg, rgba(70,55,30,.2) 0 2px, transparent 2px 90px), repeating-linear-gradient(90deg, rgba(70,55,30,.12) 0 2px, transparent 2px 90px); }
+html.world[data-style="sketch"] .w-hud { background: #fffdf6; border: 2px solid #2b2b2b; border-radius: 10px 14px 9px 12px; box-shadow: 4px 4px 0 #2b2b2b; color: #2b2b2b; font: 500 17px/1 "Patrick Hand", cursive; }
+html.world[data-style="sketch"] .w-hud button[aria-current] { background: #ffe066; }
+html.world[data-style="sketch"] .w-z { font: 700 18px/1 Caveat, cursive; letter-spacing: 0; }
 
-/* ---------- Studio: exploded 3D layer view on hover + floating extruded PK ---------- */
-.card { position: relative; }
-.card .media { position: relative; }
-.card .card-row { position: relative; }
-.card.xp3d { transform-style: preserve-3d; outline: 1px solid #0d99ff; outline-offset: 2px; }
-.card.xp3d .media { outline: 1px dashed rgba(13,153,255,.9); box-shadow: 0 24px 40px rgba(0,0,0,.55); }
-.card.xp3d .card-row { outline: 1px dashed rgba(13,153,255,.9); background: rgba(11,11,11,.85); border-radius: 8px; }
-.xp-tag {
-  position: absolute; left: 0; top: -24px; z-index: 5; opacity: 0; pointer-events: none;
-  font: 600 10px/1 var(--f-mono); letter-spacing: .04em; color: #fff; background: #0d99ff; padding: 4px 6px; border-radius: 4px;
-}
-.media > .xp-tag { left: 8px; top: 8px; }
-.card-row > .xp-tag { top: -20px; left: 6px; }
-html:not(.gs) .xp-tag, html[data-style] .xp-tag { display: none; }
-
-.pk3d-wrap { position: absolute; right: 3%; top: 50%; width: 270px; height: 150px; margin-top: -75px; perspective: 900px; cursor: pointer; }
-.pk3d { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
-.pk3d img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; backface-visibility: visible; }
-
-/* ---------- Sketch: pencil, eraser hatching, scribbled circle, paper plane ---------- */
-.sk-pencil { position: absolute; z-index: 4; width: 46px; height: 46px; margin: -39px 0 0 -11px; pointer-events: none; opacity: 0; }
-.sk-pencil svg { width: 100%; height: 100%; display: block; }
-.sk-hatch {
-  position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
-  background: repeating-linear-gradient(45deg, rgba(43,43,43,.75) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(-45deg, rgba(43,43,43,.45) 0 1px, transparent 1px 9px), #f3eee2;
-}
-.sk-circle { position: absolute; left: -16px; top: -12px; width: calc(100% + 32px); height: calc(100% + 24px); overflow: visible; pointer-events: none; }
-.sk-circle path { fill: none; stroke: #2a5bd7; stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.sk-plane-wrap { position: absolute; inset: 0; perspective: 900px; pointer-events: none; z-index: 3; overflow: visible; }
-.sk-plane { position: absolute; left: 0; top: 0; width: 140px; height: 56px; transform-style: preserve-3d; pointer-events: auto; cursor: pointer; opacity: 0; }
-.sk-body { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-58deg); }
-.sk-body i { position: absolute; left: 0; width: 140px; }
-/* folded from a page of the notebook: ruled blue lines, a red margin, a pencil-dark crease */
-.sk-body .pw { top: 0; height: 56px; transform-origin: 50% 100%; clip-path: polygon(100% 100%, 0 100%, 0 0);
-  background: linear-gradient(to top, #2b2b2b 0 2px, transparent 2px), linear-gradient(90deg, transparent 0 18px, rgba(226,75,75,.7) 18px 20px, transparent 20px),
-              repeating-linear-gradient(0deg, #fffdf6 0 8px, rgba(42,91,215,.45) 8px 9px); }
-.sk-body .pw.l { transform: rotateX(78deg); }
-.sk-body .pw.r { transform: rotateX(-78deg); filter: brightness(.9); }
-.sk-body .pk { top: 56px; height: 18px; transform-origin: 50% 0; clip-path: polygon(100% 0, 0 0, 0 100%); background: linear-gradient(#2b2b2b 0 2px, #e3dccb 2px); }
-.sk-body .pk.l { transform: rotateX(14deg); }
-.sk-body .pk.r { transform: rotateX(-14deg); filter: brightness(.88); }
-
-/* ---------- Brutalist: shadows that swing away from the pointer, 3D cubes ---------- */
-html.gs[data-style="brutal"] .card { box-shadow: calc(6px + var(--bx, 0px)) calc(6px + var(--by, 0px)) 0 #000; transition: box-shadow .12s, background-color .3s; }
-html.gs[data-style="brutal"] .btn { box-shadow: calc(4px + var(--bx, 0px)) calc(4px + var(--by, 0px)) 0 #000; transition: box-shadow .12s, background-color .3s; }
-html.gs[data-style="brutal"] .tb-btn { box-shadow: calc(3px + var(--bx, 0px)) calc(3px + var(--by, 0px)) 0 #000; }
-.br-cube-wrap { position: absolute; perspective: 700px; }
-.br-cube { position: relative; width: var(--s); height: var(--s); transform-style: preserve-3d; }
-.bg-live .br-cube i { position: absolute; inset: 0; display: block; background: var(--c); border: 3px solid #000; }
-.br-cube .f { transform: translateZ(calc(var(--s) / 2)); }
-.br-cube .k { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
-.br-cube .l { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 999px rgba(0,0,0,.18); }
-.br-cube .r { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 999px rgba(0,0,0,.18); }
-.br-cube .t { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 999px rgba(255,255,255,.22); }
-.br-cube .b { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 999px rgba(0,0,0,.3); }
+/* ---------- Brutalist: slabs rising out of a grid floor ---------- */
+html.world[data-style="brutal"] .frame { --w-bg: #ffd43b; }
+html.world[data-style="brutal"] .w-st { --w-panel: #f4efe6; border: 4px solid #000; box-shadow: 16px 16px 0 #000; }
+html.world[data-style="brutal"] .w-tag { margin-bottom: 0; left: -4px; padding: 9px 14px; background: #000; color: #fff; font: 700 14px/1 "Space Grotesk", sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+html.world[data-style="brutal"] .w-tag b { color: #ffd43b; margin-right: 6px; }
+html.world[data-style="brutal"] .w-floor { background: linear-gradient(#000 4px, transparent 4px) 0 0 / 160px 160px, linear-gradient(90deg, #000 4px, transparent 4px) 0 0 / 160px 160px; -webkit-mask: none; mask: none; opacity: .9; }
+html.world[data-style="brutal"] .w-num { font: 700 38vw/1 "Space Grotesk", sans-serif; color: transparent; -webkit-text-stroke: 5px #000; letter-spacing: -.06em; }
+html.world[data-style="brutal"] .w-hud { background: #000; color: #fff; font: 700 13px/1 "Space Grotesk", sans-serif; text-transform: uppercase; letter-spacing: .05em; box-shadow: 6px 6px 0 #ff5a5f; }
+html.world[data-style="brutal"] .w-hud button[aria-current] { background: #ffd43b; color: #000; }
