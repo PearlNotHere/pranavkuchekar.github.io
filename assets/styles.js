@@ -41,6 +41,13 @@
         u.searchParams.delete("style");
         const go = () => (hadParam ? location.replace(u.toString()) : location.reload());
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) { go(); return; }
+        // browsers with cross-document View Transitions get the new style's own 3D page transition (styles.css).
+        // The label is stored either way: if the browser skips the transition, the new page falls back to the circle reveal.
+        if ("CSSViewTransitionRule" in window) {
+          try { sessionStorage.setItem("pk-switch", JSON.stringify({ l: b.textContent.trim() })); } catch (e) {}
+          location.replace(u.toString());
+          return;
+        }
         // a circle in the new style's look grows from the button, then the page reloads into it
         const r = b.getBoundingClientRect();
         const label = b.textContent.trim();
@@ -145,6 +152,7 @@
     el.__rev = true;
     el.style.setProperty("--d", delay + "ms");
     el.classList.add("is-built");
+    if (window.__pkMotion) window.__pkMotion.reveal(el, delay);   // GSAP version (motion.js)
     if (FX[style]) FX[style](el, delay);
   }
   function flush() {

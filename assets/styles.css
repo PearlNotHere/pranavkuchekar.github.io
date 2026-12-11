@@ -284,3 +284,119 @@ html.sw-in .bg-live { visibility: visible; }
 html.lite .bg-live, html.lite .bg-live *, html.lite .bg-live *::before, html.lite .bg-live *::after { animation: none !important; }
 html.lite .bg-live.sketch path { stroke-dashoffset: 0; opacity: .45; }
 
+
+/* ==========================================================
+   MOTION (motion.js + GSAP). html.gs is set only when GSAP runs;
+   without it the CSS reveal above still plays.
+   ========================================================== */
+html.gs.lb[data-style] [data-b].is-built { animation: none !important; }
+.mx-w { display: inline-block; white-space: nowrap; }
+.mx-l { display: inline-block; will-change: transform; }
+
+/* ---------- page + style changes: cross-document View Transitions, one per style ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; backface-visibility: hidden; }
+
+/* Studio: the page shrinks into a Figma frame, the canvas pans, the next frame swings in */
+html:not([data-style])::view-transition { background: #1e1e1e radial-gradient(rgba(255,255,255,.1) 1px, transparent 1.5px) 0 0 / 22px 22px; }
+html:not([data-style])::view-transition-old(root),
+html:not([data-style])::view-transition-new(root) { box-shadow: 0 0 0 2px #0d99ff, 0 40px 90px rgba(0,0,0,.6); }
+html:not([data-style])::view-transition-old(root) { animation: vt-st-out .9s cubic-bezier(.65,0,.35,1) both; }
+html:not([data-style])::view-transition-new(root) { animation: vt-st-in .95s .05s cubic-bezier(.65,0,.35,1) both; }
+@keyframes vt-st-out {
+  0% { transform: none; }
+  45% { transform: perspective(1600px) scale(.6) rotateX(14deg) rotateY(-10deg); }
+  100% { transform: perspective(1600px) translateX(-115vw) scale(.6) rotateX(6deg) rotateY(-30deg); }
+}
+@keyframes vt-st-in {
+  0% { transform: perspective(1600px) translateX(115vw) scale(.6) rotateX(6deg) rotateY(30deg); }
+  55% { transform: perspective(1600px) scale(.6) rotateX(14deg) rotateY(10deg); }
+  100% { transform: none; }
+}
+
+/* Sketch: the old page is a notebook sheet that turns over on its left edge */
+html[data-style="sketch"]::view-transition { background: #e8e0cc; }
+html[data-style="sketch"]::view-transition-old(root) {
+  z-index: 2; transform-origin: 0 50%; box-shadow: 14px 0 40px rgba(0,0,0,.25);
+  animation: vt-sk-out .95s cubic-bezier(.55,.05,.35,1) both;
+}
+html[data-style="sketch"]::view-transition-new(root) { animation: vt-sk-in .95s ease both; }
+@keyframes vt-sk-out { 0% { transform: perspective(2400px) rotateY(0); filter: brightness(1); } 100% { transform: perspective(2400px) rotateY(-118deg); filter: brightness(.72); } }
+@keyframes vt-sk-in { from { filter: brightness(.8); } to { filter: none; } }
+
+/* Brutalist: the new page is a heavy slab that swings down on its top hinge and slams shut */
+html[data-style="brutal"]::view-transition { background: #000; }
+html[data-style="brutal"]::view-transition-new(root) { z-index: 2; transform-origin: 50% 0; animation: vt-br-in .9s both; }
+html[data-style="brutal"]::view-transition-old(root) { animation: vt-br-old .9s both; }
+html[data-style="brutal"]::view-transition-image-pair(root) { animation: vt-br-shake .9s both; }
+@keyframes vt-br-in {
+  0% { transform: perspective(1400px) rotateX(88deg); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  52% { transform: perspective(1400px) rotateX(0); animation-timing-function: ease-out; }
+  64% { transform: perspective(1400px) rotateX(9deg); animation-timing-function: ease-in; }
+  76% { transform: perspective(1400px) rotateX(0); animation-timing-function: ease-out; }
+  85% { transform: perspective(1400px) rotateX(2.5deg); animation-timing-function: ease-in; }
+  100% { transform: perspective(1400px) rotateX(0); }
+}
+@keyframes vt-br-old { 0% { transform: none; filter: none; } 52%, 100% { transform: scale(.95); filter: brightness(.5); } }
+@keyframes vt-br-shake {
+  0%, 51% { transform: none; } 55% { transform: translate(-12px, 9px); } 60% { transform: translate(9px, -6px); }
+  66% { transform: translate(-5px, 3px); } 73% { transform: translate(3px, -2px); } 80%, 100% { transform: none; }
+}
+
+/* ---------- Studio: exploded 3D layer view on hover + floating extruded PK ---------- */
+.card { position: relative; }
+.card .media { position: relative; }
+.card .card-row { position: relative; }
+.card.xp3d { transform-style: preserve-3d; outline: 1px solid #0d99ff; outline-offset: 2px; }
+.card.xp3d .media { outline: 1px dashed rgba(13,153,255,.9); box-shadow: 0 24px 40px rgba(0,0,0,.55); }
+.card.xp3d .card-row { outline: 1px dashed rgba(13,153,255,.9); background: rgba(11,11,11,.85); border-radius: 8px; }
+.xp-tag {
+  position: absolute; left: 0; top: -24px; z-index: 5; opacity: 0; pointer-events: none;
+  font: 600 10px/1 var(--f-mono); letter-spacing: .04em; color: #fff; background: #0d99ff; padding: 4px 6px; border-radius: 4px;
+}
+.media > .xp-tag { left: 8px; top: 8px; }
+.card-row > .xp-tag { top: -20px; left: 6px; }
+html:not(.gs) .xp-tag, html[data-style] .xp-tag { display: none; }
+
+.pk3d-wrap { position: absolute; right: 3%; top: 50%; width: 270px; height: 150px; margin-top: -75px; perspective: 900px; cursor: pointer; }
+.pk3d { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.pk3d img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; backface-visibility: visible; }
+
+/* ---------- Sketch: pencil, eraser hatching, scribbled circle, paper plane ---------- */
+.sk-pencil { position: absolute; z-index: 4; width: 46px; height: 46px; margin: -39px 0 0 -11px; pointer-events: none; opacity: 0; }
+.sk-pencil svg { width: 100%; height: 100%; display: block; }
+.sk-hatch {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  background: repeating-linear-gradient(45deg, rgba(43,43,43,.75) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(-45deg, rgba(43,43,43,.45) 0 1px, transparent 1px 9px), #f3eee2;
+}
+.sk-circle { position: absolute; left: -16px; top: -12px; width: calc(100% + 32px); height: calc(100% + 24px); overflow: visible; pointer-events: none; }
+.sk-circle path { fill: none; stroke: #2a5bd7; stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sk-plane-wrap { position: absolute; inset: 0; perspective: 900px; pointer-events: none; z-index: 3; overflow: visible; }
+.sk-plane { position: absolute; left: 0; top: 0; width: 140px; height: 56px; transform-style: preserve-3d; pointer-events: auto; cursor: pointer; opacity: 0; }
+.sk-body { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-58deg); }
+.sk-body i { position: absolute; left: 0; width: 140px; }
+/* folded from a page of the notebook: ruled blue lines, a red margin, a pencil-dark crease */
+.sk-body .pw { top: 0; height: 56px; transform-origin: 50% 100%; clip-path: polygon(100% 100%, 0 100%, 0 0);
+  background: linear-gradient(to top, #2b2b2b 0 2px, transparent 2px), linear-gradient(90deg, transparent 0 18px, rgba(226,75,75,.7) 18px 20px, transparent 20px),
+              repeating-linear-gradient(0deg, #fffdf6 0 8px, rgba(42,91,215,.45) 8px 9px); }
+.sk-body .pw.l { transform: rotateX(78deg); }
+.sk-body .pw.r { transform: rotateX(-78deg); filter: brightness(.9); }
+.sk-body .pk { top: 56px; height: 18px; transform-origin: 50% 0; clip-path: polygon(100% 0, 0 0, 0 100%); background: linear-gradient(#2b2b2b 0 2px, #e3dccb 2px); }
+.sk-body .pk.l { transform: rotateX(14deg); }
+.sk-body .pk.r { transform: rotateX(-14deg); filter: brightness(.88); }
+
+/* ---------- Brutalist: shadows that swing away from the pointer, 3D cubes ---------- */
+html.gs[data-style="brutal"] .card { box-shadow: calc(6px + var(--bx, 0px)) calc(6px + var(--by, 0px)) 0 #000; transition: box-shadow .12s, background-color .3s; }
+html.gs[data-style="brutal"] .btn { box-shadow: calc(4px + var(--bx, 0px)) calc(4px + var(--by, 0px)) 0 #000; transition: box-shadow .12s, background-color .3s; }
+html.gs[data-style="brutal"] .tb-btn { box-shadow: calc(3px + var(--bx, 0px)) calc(3px + var(--by, 0px)) 0 #000; }
+.br-cube-wrap { position: absolute; perspective: 700px; }
+.br-cube { position: relative; width: var(--s); height: var(--s); transform-style: preserve-3d; }
+.bg-live .br-cube i { position: absolute; inset: 0; display: block; background: var(--c); border: 3px solid #000; }
+.br-cube .f { transform: translateZ(calc(var(--s) / 2)); }
+.br-cube .k { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.br-cube .l { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 999px rgba(0,0,0,.18); }
+.br-cube .r { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 999px rgba(0,0,0,.18); }
+.br-cube .t { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 999px rgba(255,255,255,.22); }
+.br-cube .b { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 999px rgba(0,0,0,.3); }
