@@ -380,6 +380,8 @@ html.lb [data-b] .u.on { animation: lb-in .18s ease-out both; }
 }
 html.lb [data-b="img"].is-building::after { opacity: 1; transition: none; }
 html.lb [data-b="img"].is-built.dropped { animation: lb-drop .7s var(--ease-out) both; }
+/* project pages: an image simply appears where the cursor places it, with no bounce */
+html.lb body[data-page^="project"] [data-b="img"].is-built.dropped.dropped.dropped { animation: none; }
 
 html.lb [data-b="box"].is-built.popped { animation: lb-pop .55s var(--ease-out) both; }
 html.lb [data-b="box"].is-building { outline: 1px dashed rgba(255,255,255,.25); outline-offset: -1px; background-color: transparent; }
