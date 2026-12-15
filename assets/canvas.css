@@ -391,7 +391,8 @@ html.lb [data-b="rule"].is-built.popped { animation: lb-rule .6s var(--ease-out)
 @keyframes lb-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ---------------- Multiplayer overlay ---------------- */
-.mp { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
+/* contained, so a moving cursor never makes the browser re-check the page underneath */
+.mp { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; contain: layout paint style; }
 .cur {
   position: absolute; left: 0; top: 0; will-change: transform;
   transition: opacity .4s;
@@ -618,6 +619,11 @@ html.you-dragging, html.you-dragging * { cursor: grabbing !important; user-selec
 
 /* Long text is pasted in */
 html.lb [data-b="type"].pasted .u.on { animation: lb-paste .42s var(--ease-out) both; }
+/* every word lands at once, so fade the paragraph as one layer instead of one blur per word */
+@media (prefers-reduced-motion: no-preference) {
+  html.lb [data-b="type"].pasted:not([data-mode="char"]) { animation: lb-paste .42s var(--ease-out) both; }
+  html.lb [data-b="type"].pasted:not([data-mode="char"]) .u.on { animation: none; }
+}
 @keyframes lb-paste { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: none; } }
 .cur-paste {
   position: absolute; left: -46px; top: 16px; white-space: nowrap;

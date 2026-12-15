@@ -225,6 +225,14 @@
     });
   }
 
+  // write to the page only when a value really changed: an idle cursor then costs nothing
+  const put = (el, key, val) => {
+    const seen = el.__put || (el.__put = {});
+    if (seen[key] === val) return;
+    seen[key] = val;
+    if (key === "text") el.textContent = val; else el.style[key] = val;
+  };
+
   // one frame loop drives every cursor, selection box and caret
   function frame(now) {
     PEOPLE.forEach((p) => {
@@ -240,7 +248,7 @@
         p.y = tw.start.y + dy * e + (dx / len) * off;
         if (t >= 1) { p.tween = null; tw.resolve(); }
       }
-      p.el.style.transform = `translate3d(${Math.round(p.x - 3)}px, ${Math.round(p.y - 2)}px, 0)`;
+      put(p.el, "transform", `translate3d(${Math.round(p.x - 3)}px, ${Math.round(p.y - 2)}px, 0)`);
       if (p.ghost) p.ghost.style.transform = `translate3d(${Math.round(p.x + 10)}px, ${Math.round(p.y + 12)}px, 0)`;
 
       const s = p.sel;
@@ -250,16 +258,16 @@
         let sx = r.left, sy = r.top;
         if (s.origin === "br") { sx = r.right - w; sy = r.bottom - h; }
         else if (s.origin === "c") { sx = r.left + (r.width - w) / 2; sy = r.top + (r.height - h) / 2; }
-        s.el.style.transform = `translate3d(${sx - 1}px, ${sy - 1}px, 0)`;
-        s.el.style.width = w + 2 + "px";
-        s.el.style.height = h + 2 + "px";
-        s.size.textContent = Math.round(w) + " × " + Math.round(h);
+        put(s.el, "transform", `translate3d(${sx - 1}px, ${sy - 1}px, 0)`);
+        put(s.el, "width", w + 2 + "px");
+        put(s.el, "height", h + 2 + "px");
+        put(s.size, "text", Math.round(w) + " × " + Math.round(h));
       }
       const c = p.caret;
       if (c.unit) {
         const r = c.unit.getBoundingClientRect();
-        c.el.style.transform = `translate3d(${r.right + 1}px, ${r.top + r.height * 0.1}px, 0)`;
-        c.el.style.height = r.height * 0.85 + "px";
+        put(c.el, "transform", `translate3d(${r.right + 1}px, ${r.top + r.height * 0.1}px, 0)`);
+        put(c.el, "height", r.height * 0.85 + "px");
       }
     });
     requestAnimationFrame(frame);

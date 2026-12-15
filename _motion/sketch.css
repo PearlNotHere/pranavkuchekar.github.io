@@ -13,4 +13,3 @@ html[data-style="sketch"] .hero { position: relative; }
 .sk-sticker { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .sk-sticker .sticker-peel-hit { cursor: grab; }
 .sk-sparks { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
-@media (max-width: 900px) { .sk-sticker { display: none; } }

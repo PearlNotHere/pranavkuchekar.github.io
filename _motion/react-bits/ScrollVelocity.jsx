@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   motion,
   useAnimationFrame,
@@ -105,13 +105,23 @@ function VelocityText({
     return `${wrap(-copyWidth, 0, v)}px`;
   });
 
+  // the strip rests while it is off screen
+  const onScreen = useRef(true);
+  useEffect(() => {
+    const strip = copyRef.current && copyRef.current.closest('section');
+    if (!strip || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => { onScreen.current = e.isIntersecting; }, { rootMargin: '150px 0px' });
+    io.observe(strip);
+    return () => io.disconnect();
+  }, []);
+
   const directionFactor = useRef(1);
   const pace = useRef(1);
   const fling = useRef(0);
   const drag = useRef({ active: false, pointerId: -1, lastX: 0, lastTime: 0, velocity: 0, travel: 0 });
 
   useAnimationFrame((t, delta) => {
-    if (reduceMotion) return;
+    if (reduceMotion || !onScreen.current) return;
 
     const grab = drag.current;
     const seconds = Math.min(delta, 64) / 1000;

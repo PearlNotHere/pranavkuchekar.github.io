@@ -35,6 +35,17 @@ export default function studio() {
     grid.addEventListener("pointerleave", () => cells.forEach((c) => c.classList.remove("lit")));
   });
 
+  // no pointer on a phone: the card crossing the middle of the screen catches the light instead
+  if (TOUCH) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("lit", e.isIntersecting)), { rootMargin: "-42% 0px -42% 0px" });
+    $$(".work-grid > *, .skills > *, .hero-meta").forEach((c) => {
+      c.classList.add("st-lit");
+      c.style.setProperty("--lx", "50%");
+      c.style.setProperty("--ly", "18%");
+      io.observe(c);
+    });
+  }
+
   // the bio lights up word by word at reading pace, once the cursors have typed it
   const bio = $(".about-big");
   if (bio) {

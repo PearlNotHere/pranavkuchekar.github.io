@@ -84,6 +84,8 @@ function boil() {
     timer = setInterval(() => paths.forEach((p) => p.setAttribute("d", rough())), 130);
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", stop);
+  // a finger lets go without leaving the card
+  if (TOUCH) ["pointerup", "pointercancel"].forEach((t) => addEventListener(t, stop, { passive: true }));
 }
 
 const svgUrl = (s) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
@@ -95,8 +97,10 @@ async function sticker() {
   const { default: StickerPeel } = await import("./react-bits/StickerPeel.jsx");
   const host = layer("sk-sticker", hero);
   // starts half over the corner of the portrait; it can be peeled and dragged anywhere in the hero
-  const x = portrait.offsetLeft + 6 - hero.clientWidth / 2, y = portrait.offsetTop + 8 - hero.clientHeight / 2;
-  await island(host, (h) => h(StickerPeel, { imageSrc: STAR, width: 112, rotate: -14, peelDirection: 215, backColor: "#f4efe2", finish: "matte", shadowIntensity: 0.35, lightingIntensity: 0.25, initialPosition: { x, y } }));
+  // on a phone the portrait touches the margin, so a smaller sticker sits just inside its right corner
+  const small = innerWidth <= 900, size = small ? 78 : 112;
+  const x = portrait.offsetLeft + (small ? portrait.offsetWidth - 30 : 6) - hero.clientWidth / 2, y = portrait.offsetTop + 8 - hero.clientHeight / 2;
+  await island(host, (h) => h(StickerPeel, { imageSrc: STAR, width: size, rotate: -14, peelDirection: 215, backColor: "#f4efe2", finish: "matte", shadowIntensity: 0.35, lightingIntensity: 0.25, initialPosition: { x, y } }));
 }
 async function sparks() {
   const { default: ClickSpark } = await import("./react-bits/ClickSpark.jsx");
@@ -110,7 +114,7 @@ export default function sketch() {
   smoothScroll();
   pressable(".btn, .tb-btn, .sb-opt, .chip", { squash: "1.06 0.9" });
   reveals({ step: 85, enter });
-  if (!TOUCH) boil();
+  boil();
   if (!LITE) { sticker().catch(() => {}); sparks().catch(() => {}); }
   ScrollTrigger.refresh();
 }
