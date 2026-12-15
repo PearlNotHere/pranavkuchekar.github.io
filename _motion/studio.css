@@ -1,0 +1,34 @@
+/* the surface drifts by exactly one dot step (size 2.4 + gap 26) and repeats, so the loop has no seam */
+.st-grid { position: absolute; inset: -40px; animation: st-drift 24s linear infinite; }
+@keyframes st-drift { to { transform: translate(28.4px, 28.4px); } }
+@media (prefers-reduced-motion: reduce) { .st-grid { animation: none; } }
+.bg-live.studio.has-grid .dots { display: none; }
+/* letters land with a little weight instead of fading; pictures drop, squash and settle */
+html.mx.lb [data-mode="char"] .u.on { display: inline-block; animation: st-letter .22s cubic-bezier(.2,1.5,.4,1) both; transform-origin: 50% 90%; }
+html.mx.lb [data-mode="char"] .u { display: inline-block; }
+@keyframes st-letter { from { opacity: 0; transform: translateY(.22em) scale(1.06, .8); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
+html.mx.lb [data-b="img"].is-built.dropped { animation: st-drop .4s both; }
+@keyframes st-drop {
+  0% { transform: translateY(-16px) scale(.97, 1.03); filter: brightness(1.35); animation-timing-function: cubic-bezier(.5,0,.9,.6); }
+  36% { transform: translateY(0) scale(1.018, .972); filter: none; animation-timing-function: cubic-bezier(.2,.6,.3,1); }
+  66% { transform: translateY(-2px) scale(.996, 1.006); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+html.mx.lb [data-b="box"].is-built.popped { animation: st-pop .32s both; }
+@keyframes st-pop {
+  0% { opacity: .2; transform: scale(.94); animation-timing-function: cubic-bezier(.2,.7,.3,1); }
+  55% { opacity: 1; transform: scale(1.018); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+html.mx.lb [data-b="rule"].is-built.popped { animation-timing-function: cubic-bezier(.7,0,.15,1.1); }
+/* the light */
+.st-lit { position: relative; }
+.st-lit::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 3;
+  background: radial-gradient(260px circle at var(--lx, -400px) var(--ly, -400px), rgba(190,208,255,.85), rgba(190,208,255,.14) 55%, transparent 75%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity .5s;
+}
+.st-lit.lit::before { opacity: 1; transition-duration: .18s; }
+html.mx .card .card-row h3, html.mx .card .card-row .mono { transition: color .35s; }

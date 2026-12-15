@@ -264,7 +264,7 @@ a { color: inherit; }
   background-color: color-mix(in srgb, var(--accent) 9%, var(--frame-bg));
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
-.card:hover .card-row h3 { color: #fff; }
+.card:hover .card-row h3 { color: var(--ink); }
 .card:hover .card-row .mono { color: color-mix(in srgb, var(--accent) 55%, var(--ink)); }
 .card-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 6px 6px; }
 .card-row h3 { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
@@ -312,7 +312,7 @@ a { color: inherit; }
   display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 14px;
   border-bottom: 1px solid rgba(255,255,255,.25); padding-bottom: 4px; transition: gap .3s var(--ease-out), border-color .3s;
 }
-.link-arrow:hover { gap: 14px; border-color: #fff; }
+.link-arrow:hover { gap: 14px; border-color: var(--ink); }
 
 /* Portfolio 2: deck */
 .deck { display: grid; gap: clamp(40px, 6vw, 72px); padding: 0; }
@@ -336,7 +336,12 @@ a { color: inherit; }
   .about { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; }
+  .hero, .hero-copy { grid-template-columns: minmax(0, 1fr); }
+  /* the small label wraps like normal text, with its second line under the first word, not under the dash */
+  .eyebrow { display: block; position: relative; padding-left: 38px; line-height: 1.6; text-wrap: balance; }
+  .eyebrow::before { position: absolute; left: 0; top: .8em; }
+  .h-xl, .h-lg, .h-md, h3, .about-big, .fact span:last-child, .hero-meta b { text-wrap: balance; overflow-wrap: break-word; }
+  .lead, .body { text-wrap: pretty; overflow-wrap: break-word; }
   .portrait { max-width: 320px; }
   .hero-meta { grid-template-columns: 1fr; }
   .work-grid { grid-template-columns: 1fr; }
@@ -660,7 +665,11 @@ html.lb [data-b="type"].pasted .u.on { animation: lb-paste .42s var(--ease-out) 
 .pnext-link:hover .pnext-title { gap: 22px; }
 
 @media (max-width: 760px) {
-  .phero-grid { grid-template-columns: 1fr; }
+  .phero-grid { grid-template-columns: minmax(0, 1fr); }
+  .pnext-link, .pnext-link > * { min-width: 0; max-width: 100%; }
+  .pnext-link { grid-template-columns: minmax(0, 1fr); }
+  .pnext-title { display: block; line-height: 1.1; text-wrap: balance; }
+  .pnext-title svg { display: inline-block; vertical-align: -.02em; margin-left: .1em; }
   .pslide { border-radius: 6px; }
 }
 

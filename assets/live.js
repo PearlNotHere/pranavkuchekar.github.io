@@ -31,7 +31,9 @@
   const FAST = PAGE_SPEED > 1;
   // long pages: cursors only type the text, everything else is already in place
   const TEXT_ONLY = document.body.dataset.build === "text";
-  const BASE_SPEED = Math.min((revisit ? 1.25 : 1) * PAGE_SPEED, 3.4);
+  // one dial for how fast Studio builds (1 = the old pace)
+  const STUDIO_SPEED = 2.4;
+  const BASE_SPEED = Math.min((revisit ? 1.25 : 1) * PAGE_SPEED * STUDIO_SPEED, 7.5);
 
   const items = [...document.querySelectorAll("[data-b]")];
   items.forEach((el, i) => (el.__i = i));
@@ -116,7 +118,7 @@
   }
 
   // other styles have their own load animation (assets/styles.js)
-  if (/^(glass|pop|sketch|brutal|terminal|synth|clay|blueprint)$/.test(root.dataset.style || "")) return;
+  if (/^(sketch|brutal)$/.test(root.dataset.style || "")) return;
 
   /* ---------------- Split text into reveal units ---------------- */
   function split(el) {

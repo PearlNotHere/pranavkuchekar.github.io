@@ -1,0 +1,16 @@
+html.mx.lb[data-style="sketch"] [data-b].is-built { animation: none; }
+html.mx .sk-line path { animation: none; stroke-dashoffset: 0; }
+/* the two outline strokes are drawn by GSAP; tape is stuck on last, with a small overshoot */
+html.mx.lb[data-style="sketch"] .card::before { scale: 0 1; transition: scale .28s .02s cubic-bezier(.3,1.7,.5,1); }
+html.mx.lb[data-style="sketch"] .card.sk-in::before { scale: 1 1; }
+html.mx[data-style="sketch"] .card.sk-in { transition: transform .26s steps(4), background-color .2s; }
+html.mx[data-style="sketch"] .btn { transition: transform .2s steps(3), background-color .2s; }
+/* margin doodles wobble between three drawings */
+html.mx:not(.lite) .bg-live.sketch svg { animation: sk-boil .48s steps(1) infinite; }
+html.mx:not(.lite) .bg-live.sketch svg:nth-child(2n) { animation-delay: -.16s; }
+@keyframes sk-boil { 0% { transform: none; } 33% { transform: rotate(1.4deg) translate(.8px,-.6px); } 66% { transform: rotate(-1.1deg) translate(-.7px,.7px); } }
+html[data-style="sketch"] .hero { position: relative; }
+.sk-sticker { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.sk-sticker .sticker-peel-hit { cursor: grab; }
+.sk-sparks { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+@media (max-width: 900px) { .sk-sticker { display: none; } }
