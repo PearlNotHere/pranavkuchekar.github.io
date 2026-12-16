@@ -31,7 +31,7 @@
   const FAST = PAGE_SPEED > 1;
   // long pages: cursors only type the text, everything else is already in place
   const TEXT_ONLY = document.body.dataset.build === "text";
-  // listing pages: no collaborators, everything is simply there (the visitor's own cursor and dragging stay)
+  // listing and project pages: no collaborators, everything is simply there (the visitor's own cursor and dragging stay)
   const PLAIN = document.body.dataset.build === "plain";
   // one dial for how fast Studio builds (1 = the old pace)
   const STUDIO_SPEED = 2.4;
@@ -1196,7 +1196,7 @@
     // once the page is up, fetch the remaining pictures so none are blank when scrolled to
     const rest = () => {
       const c = navigator.connection;
-      if (root.classList.contains("lite") || (c && c.saveData)) return;
+      if (root.classList.contains("lite") || (c && c.saveData) || /^project/.test(document.body.dataset.page)) return; // project pages are too heavy for this
       document.querySelectorAll('main img[loading="lazy"]').forEach((i) => (i.loading = "eager"));
     };
     if (document.readyState === "complete") rest(); else addEventListener("load", rest, { once: true });
