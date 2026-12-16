@@ -1,0 +1,37 @@
+/* EGO project page: illustrated stat blocks and the playable Eye */
+.eg-tile { margin: 0 0 8px; overflow: hidden; border-radius: 8px; background: #2b2122; }
+.eg-tile img { display: block; width: 100%; height: auto; }
+.cs-cols.eg-art { row-gap: 40px; gap: 40px 24px; }
+.eg-pal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.eg-pal li { display: grid; gap: 10px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.eg-pal li::before { content: ""; height: 56px; border-radius: 8px; background: var(--s); box-shadow: inset 0 0 0 1px rgba(128,118,110,.35); }
+.eg-pal b { display: block; color: var(--ink); font-weight: 600; }
+
+.ee { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); border-radius: 10px; overflow: hidden; background: #161213; color: #eadfc9; }
+.ee-stage { display: grid; place-items: center; padding: clamp(16px, 3vw, 40px); background: #a22c3b; transition: background-color .3s; }
+.ee-stage svg { display: block; width: 100%; max-width: 500px; height: auto; color: #161213; overflow: visible; }
+.ee-pip { fill: #eadfc9; transition: fill .25s, opacity .25s; } .ee-pip.off { fill: #161213; opacity: .45; }
+.ee.is-warn .ee-stage { background: #7d1c29; }
+.ee-panel { display: grid; align-content: center; gap: 22px; padding: clamp(22px, 3.4vw, 48px); }
+.ee-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; color: #b9aa90; }
+.ee-num { font-size: 44px; line-height: 1; font-weight: 600; letter-spacing: -.03em; color: #eadfc9; font-variant-numeric: tabular-nums; }
+.ee-bar { height: 6px; margin-top: -8px; border-radius: 3px; overflow: hidden; background: #3a2e2f; } .ee-bar i { display: block; height: 100%; transform: scaleX(.3); transform-origin: 0 50%; background: #5a80bb; }
+.ee-say { min-height: 3em; margin: 0; font-size: 17px; line-height: 1.5; color: #eadfc9; }
+.ee-set { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; } .ee-set legend { padding: 0; margin-bottom: 10px; font-size: 13.5px; color: #b9aa90; }
+.ee-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ee button { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid #54474a; border-radius: 8px; background: transparent; color: #eadfc9; font: 500 14.5px/1.2 inherit; font-family: inherit; text-align: left; cursor: pointer; touch-action: manipulation; transition: background-color .15s, border-color .15s, transform .1s, opacity .2s; }
+.ee button span { color: #b9aa90; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (hover: hover) { .ee button:hover { background: #2b2122; border-color: #8a7a76; } }
+.ee button:active { transform: translateY(1px); background: #a22c3b; } .ee button:focus-visible { outline: 2px solid #eadfc9; outline-offset: 2px; }
+.ee button.is-off, .ee.is-out button { opacity: .5; }
+.eg-key { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin: 0; font-size: 14.5px; line-height: 1.5; }
+.eg-key dt { font-weight: 600; color: var(--ink); } .eg-key dd { margin: 4px 0 0; color: var(--ink-2); }
+
+@media (max-width: 900px) { .ee { grid-template-columns: minmax(0, 1fr); } .ee-stage svg { max-width: 360px; } .eg-key { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; } }
+@media (max-width: 760px) { .cs-cols.eg-art { gap: 28px 14px; } .cs-cols.eg-art.cs-c3 { --c: 2; } .eg-pal { gap: 10px; } .eg-pal li { font-size: 12px; } .eg-pal li::before { height: 44px; } .eg-pal span { display: none; } }
+html[data-style="sketch"] .ee { border-radius: 12px 26px 14px 30px / 26px 12px 30px 14px; box-shadow: 0 0 0 2px #2b2b2b, 4px 6px 0 rgba(43,43,43,.18); }
+html[data-style="sketch"] .ee-say, html[data-style="sketch"] .ee button, html[data-style="sketch"] .eg-key, html[data-style="sketch"] .eg-pal { font-family: "Patrick Hand", sans-serif; font-size: 17px; }
+html[data-style="sketch"] .eg-tile { border-radius: 8px 16px 9px 18px / 16px 8px 18px 9px; box-shadow: 0 0 0 2px #2b2b2b; }
+html[data-style="brutal"] .ee { border: 3px solid #000; border-radius: 16px; box-shadow: 8px 8px 0 #000; } html[data-style="brutal"] .eg-tile { border: 3px solid #000; border-radius: 10px; }
+@media (max-width: 760px) { .cs-cols.eg-art.cs-c2 { --c: 1; } }
+.eg-art.cs-c4 > div:nth-child(7):last-child { grid-column: span 2; }
