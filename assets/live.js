@@ -31,6 +31,8 @@
   const FAST = PAGE_SPEED > 1;
   // long pages: cursors only type the text, everything else is already in place
   const TEXT_ONLY = document.body.dataset.build === "text";
+  // listing pages: no collaborators, everything is simply there (the visitor's own cursor and dragging stay)
+  const PLAIN = document.body.dataset.build === "plain";
   // one dial for how fast Studio builds (1 = the old pace)
   const STUDIO_SPEED = 2.4;
   const BASE_SPEED = Math.min((revisit ? 1.25 : 1) * PAGE_SPEED * STUDIO_SPEED, 7.5);
@@ -150,7 +152,7 @@
     });
     el.__units = [...el.querySelectorAll(".u")];
   }
-  items.filter((el) => el.dataset.b === "type").forEach(split);
+  if (!PLAIN) items.filter((el) => el.dataset.b === "type").forEach(split);
 
   /* ---------------- Overlay: cursors, selections, caret ---------------- */
   const mp = document.createElement("div");
@@ -168,7 +170,7 @@
     c.style.color = p.color;
     c.innerHTML = CURSOR_SVG + '<div class="cur-name"></div><div class="cur-chat"></div>';
     c.querySelector(".cur-name").textContent = p.name;
-    mp.appendChild(c);
+    if (!PLAIN) mp.appendChild(c);
     p.el = c;
     p.chat = c.querySelector(".cur-chat");
     // start from opposite edges, as if joining the file
@@ -272,7 +274,7 @@
     });
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  if (!PLAIN) requestAnimationFrame(frame);
 
   function select(p, el, origin = "tl") {
     const s = p.sel;
@@ -596,7 +598,10 @@
     ["Love how the grid lines up.", "12 columns, 20px gutters ✓"],
     ["Ship it?", "Ship it 🚀"],
   ]).slice();
-  let nextChatAt = performance.now() + rand(45000, 70000);
+  // a page with plenty to say (the landing page) lets them talk a little more often
+  const CHATTY = CHATS.length > 10;
+  const chatGap = () => (CHATTY ? rand(32000, 50000) : rand(75000, 120000));
+  let nextChatAt = performance.now() + (CHATTY ? rand(16000, 24000) : rand(45000, 70000));
   let pendingReply = null;
 
   function visibleBuilt() {
@@ -604,6 +609,8 @@
   }
   function say(p, text, ms = 2800) {
     p.chat.textContent = text;
+    // near the right edge the bubble slides left, so it is never cut off
+    p.chat.style.marginLeft = Math.min(0, innerWidth - 12 - (p.x + 12 + p.chat.offsetWidth)) + "px";
     p.chat.classList.add("show");
     clearTimeout(p.chatT);
     p.chatT = setTimeout(() => p.chat.classList.remove("show"), ms);
@@ -624,11 +631,6 @@
     return el;
   }
 
-  const measureEl = document.createElement("div");
-  measureEl.className = "measure";
-  measureEl.innerHTML = "<span></span>";
-  mp.appendChild(measureEl);
-
   // wait, but wake early when there is new work
   async function calm(ms) {
     const until = performance.now() + ms;
@@ -636,7 +638,7 @@
   }
 
   // a "quiet" spot has no text under the cursor or its name tag
-  const TEXTY = '[data-b="type"], p, h1, h2, h3, .btn, .chip, .tag, .label, .link-arrow, .mono, .tb';
+  const TEXTY = '[data-b="type"], p, h1, h2, h3, .btn, .chip, .tag, .label, .link-arrow, .mono, .tb, [aria-label="Site style"]';
   const PROBES = [[0, 0], [24, 12], [56, 26], [-12, -10], [30, 40], [80, 26]];
   function isQuiet(x, y) {
     for (const [dx, dy] of PROBES) {
@@ -645,8 +647,13 @@
     }
     return true;
   }
-  function quietSpot(near) {
-    for (let i = 0; i < 28; i++) {
+  // While resting, each keeps to their own half: left/right on wide screens, top/bottom on phones.
+  const wide = () => innerWidth >= 700;
+  const along = (q) => (wide() ? (q.x - LEFT()) / (RIGHT() - LEFT()) : (q.y - TOP()) / (innerHeight - 70 - TOP()));
+  const pranavFirst = Math.random() < 0.5;
+  const ownHalf = (p, q) => ((p === PRANAV) === pranavFirst ? along(q) < 0.44 : along(q) > 0.56);
+  function quietSpot(near, p) {
+    for (let i = 0; i < 40; i++) {
       let x, y;
       if (near && i < 18) {
         const r = near.getBoundingClientRect();
@@ -655,162 +662,109 @@
         x = rand(LEFT() + 30, RIGHT() - 30); y = rand(TOP() + 30, innerHeight - 110);
       }
       const q = clampPt(x, y);
+      if (p && !ownHalf(p, q)) continue;
       if (isQuiet(q.x, q.y)) return q;
     }
     return null;
   }
-  // fallback: the page margins beside the content are always clear
-  function edgeSpot() {
-    const frame = document.querySelector(".frame-wrap");
-    const r = frame ? frame.getBoundingClientRect() : { left: 0, right: innerWidth };
-    const leftGap = r.left - LEFT(), rightGap = RIGHT() - r.right;
-    const y = rand(TOP() + 40, innerHeight - 120);
-    if (leftGap > 50) return clampPt(LEFT() + leftGap * rand(0.3, 0.7), y);
-    if (rightGap > 50) return clampPt(r.right + rightGap * rand(0.3, 0.7), y);
-    for (let i = 0; i < 20; i++) {
-      const q = clampPt(rand(LEFT() + 20, RIGHT() - 20), rand(TOP() + 30, innerHeight - 100));
-      if (isQuiet(q.x, q.y)) return q;
+  // a clear spot close to where the cursor already is
+  function nearSpot(p, reach) {
+    for (let i = 0; i < 16; i++) {
+      const a = rand(0, Math.PI * 2), d = rand(reach * 0.4, reach);
+      const q = clampPt(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * 0.7);
+      if (ownHalf(p, q) && isQuiet(q.x, q.y)) return q;
     }
     return null;
   }
   const notText = (e) => e.dataset.b !== "type" && e.dataset.b !== "rule";
 
+  // Mostly they stay put. Now and then one makes a small move near where it already is.
   const IDLE = {
-    async glance(p) {
-      const q = quietSpot(pickEl(p, notText));
-      if (!q) return false;
-      await moveTo(p, () => q, rand(1200, 1900));
-      await calm(rand(1800, 3200));
+    async drift(p) {
+      const q = nearSpot(p, 110);
+      if (q) await moveTo(p, () => q, rand(1300, 1900));
     },
     async select(p) {
       // select an image or frame, but keep the cursor out on its edge
-      const el = pickEl(p, notText);
-      if (!el) return false;
-      const q = quietSpot(el);
-      if (!q) return false;
-      await moveTo(p, () => q, rand(1000, 1500));
+      const el = pickEl(p, (e) => {
+        if (!notText(e)) return false;
+        const r = e.getBoundingClientRect();
+        const dx = Math.max(r.left - p.x, 0, p.x - r.right), dy = Math.max(r.top - p.y, 0, p.y - r.bottom);
+        return Math.hypot(dx, dy) < 160;
+      });
+      const q = el && nearSpot(p, 130);
+      if (!q) return;
+      await moveTo(p, () => q, rand(1100, 1600));
       click(p);
       select(p, el, "tl");
       p.sel.progress = 1;
       await calm(rand(1000, 1600));
       deselect(p);
-      await calm(rand(1000, 1800));
-    },
-    async measure(p) {
-      // check the gap between two stacked frames or images
-      const vis = visibleBuilt().filter(notText);
-      const pairs = [];
-      for (let i = 0; i < vis.length - 1; i++) {
-        const a = vis[i].getBoundingClientRect(), b = vis[i + 1].getBoundingClientRect();
-        const gap = b.top - a.bottom;
-        if (gap >= 12 && gap < 220 && Math.abs((a.left + a.width / 2) - (b.left + b.width / 2)) < 400) pairs.push([vis[i], vis[i + 1]]);
-      }
-      if (!pairs.length) return false;
-      const [A, B] = pairs[Math.floor(Math.random() * pairs.length)];
-      const a = A.getBoundingClientRect(), b = B.getBoundingClientRect();
-      const x = Math.max(a.left, b.left) + Math.min(a.width, b.width) * rand(0.25, 0.6);
-      const spot = quietSpot(A) || null;
-      if (!spot) return false;
-      await moveTo(p, () => spot, rand(1000, 1400));
-      measureEl.style.setProperty("--c", p.color);
-      measureEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(a.bottom)}px, 0)`;
-      measureEl.style.height = b.top - a.bottom + "px";
-      measureEl.querySelector("span").textContent = Math.round(b.top - a.bottom);
-      measureEl.classList.add("show");
-      await calm(rand(1300, 2000));
-      measureEl.classList.remove("show");
-      await calm(rand(800, 1400));
-    },
-    async rest() {
-      await calm(rand(2600, 4800));
-    },
-    async visit(p) {
-      // drift over towards the other person, if there is a clear spot near them
-      const o = p === PRANAV ? CLAUDE : PRANAV;
-      for (let i = 0; i < 10; i++) {
-        const q = clampPt(o.x + rand(-110, 110), o.y + rand(-80, 80));
-        if (isQuiet(q.x, q.y) && Math.hypot(q.x - o.x, q.y - o.y) > 60) {
-          await moveTo(p, () => q, rand(1200, 1700));
-          await calm(rand(1400, 2400));
-          return;
-        }
-      }
-      return false;
-    },
-    async away(p) {
-      // step off screen for a moment, then come back
-      const right = Math.random() < 0.5;
-      const y = rand(TOP() + 80, innerHeight - 160);
-      await moveTo(p, () => ({ x: right ? innerWidth + 60 : -60, y }), rand(900, 1300));
-      await calm(rand(5000, 9000));
-    },
-    async wander(p) {
-      const q = quietSpot() || edgeSpot();
-      if (!q) return IDLE.away(p);
-      await moveTo(p, () => q, rand(1400, 2200));
-      await calm(rand(2000, 3400));
     },
   };
-  const WEIGHTS = { glance: 3, select: 2, measure: 1.5, rest: 1.5, visit: 1, away: 0.8, wander: 2.5 };
-
-  function pickIdle(p) {
-    const other = p === PRANAV ? CLAUDE : PRANAV;
-    p.history = p.history || [];
-    const names = Object.keys(IDLE).filter((n) => !p.history.slice(-3).includes(n) && n !== other.doing);
-    let r = Math.random() * names.reduce((t, n) => t + WEIGHTS[n], 0);
-    for (const n of names) { r -= WEIGHTS[n]; if (r <= 0) return n; }
-    return names[0] || "rest";
+  // stay where you are; only step aside if text has scrolled in underneath
+  async function rest(p, ms) {
+    const until = performance.now() + ms;
+    let covered = 0;
+    while (performance.now() < until && !hasWork() && !anyRequest()) {
+      await sleep(400);
+      if (p === CLAUDE && pendingReply && performance.now() > pendingReply.at) return;
+      covered = isQuiet(p.x, p.y) ? 0 : covered + 1;
+      if (covered > 2) return;
+    }
   }
 
   // each comment pair is used once before any repeats, in a shuffled order
   let chatDeck = [];
   function nextChat() {
     if (!chatDeck.length) chatDeck = CHATS.slice().sort(() => Math.random() - 0.5);
-    return chatDeck.pop();
+    // prefer a line about the section on screen; otherwise one that fits anywhere
+    const here = (id) => {
+      const s = document.getElementById(id);
+      const r = s && s.getBoundingClientRect();
+      return !!r && r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4;
+    };
+    let i = chatDeck.findIndex((c) => c[2] && here(c[2]));
+    if (i < 0) i = chatDeck.findIndex((c) => !c[2]);
+    return i < 0 ? null : chatDeck.splice(i, 1)[0];
   }
 
   async function idle(p) {
     p.speed = 1;
-    // finished building here? get off the text first
-    if (!isQuiet(p.x, p.y)) {
-      const q = quietSpot();
-      if (q) await moveTo(p, () => q, rand(700, 1000));
+    // on the other one's side, or sitting on text? move over once, then settle
+    if (!ownHalf(p, p) || !isQuiet(p.x, p.y)) {
+      const q = (ownHalf(p, p) && nearSpot(p, 260)) || quietSpot(null, p);
+      if (q) await moveTo(p, () => q, rand(900, 1300));
     }
     // Claude answers a pending comment first
     if (p === CLAUDE && pendingReply && performance.now() > pendingReply.at) {
-      const { spot, text } = pendingReply;
+      const { text } = pendingReply;
       pendingReply = null;
-      const q = quietSpot({ getBoundingClientRect: () => ({ left: spot.x - 40, right: spot.x + 120, top: spot.y + 30, bottom: spot.y + 90 }) });
-      if (q) {
-        p.doing = "reply";
-        await moveTo(p, () => q);
-        say(p, text);
-        await calm(1800);
-        p.doing = null;
-        return;
-      }
+      p.doing = "reply";
+      say(p, text, 3400);
+      await calm(2600);
+      p.doing = null;
+      return;
     }
     // Pranav starts a conversation, rarely
     if (p === PRANAV && !pendingReply && performance.now() > nextChatAt) {
-      const q = quietSpot(pickEl(p, notText));
-      if (q) {
+      const line = nextChat();
+      nextChatAt = performance.now() + chatGap();
+      if (line) {
         p.doing = "chat";
-        const [ask, reply] = nextChat();
-        await moveTo(p, () => q);
-        say(p, ask);
-        pendingReply = { spot: q, text: reply, at: performance.now() + rand(900, 1500) };
-        nextChatAt = performance.now() + rand(75000, 120000);
-        await calm(1900);
+        say(p, line[0], 3400);
+        pendingReply = { text: line[1], at: performance.now() + rand(1500, 2200) };
+        await calm(2600);
         p.doing = null;
         return;
       }
     }
-    const name = pickIdle(p);
-    p.doing = name;
-    p.history.push(name);
-    if (p.history.length > 6) p.history.shift();
-    const ok = await IDLE[name](p);
-    if (ok === false) await IDLE.wander(p);
+    p.doing = "rest";
+    await rest(p, rand(8000, 15000));
+    if (!hasWork() && !anyRequest() && !pendingReply && ownHalf(p, p) && Math.random() < 0.6) {
+      p.doing = "look";
+      await IDLE[Math.random() < 0.6 ? "drift" : "select"](p);
+    }
     p.doing = null;
     p.focus = null;
   }
@@ -859,6 +813,7 @@
   const you = { x: -100, y: -100, seen: false, lastMove: 0, still: 0 };
   function anyRequest() { return PEOPLE.some((p) => p.request); }
   function helper(prefer) {
+    if (PLAIN) return null;
     // whoever is free; never pull someone off a build
     const free = PEOPLE.filter((p) => !p.request && p.doing !== "visitor" && p.doing !== "chat" && p.doing !== "reply");
     if (prefer && free.includes(prefer)) return prefer;
@@ -928,7 +883,7 @@
     let greeted = false;
     try { greeted = !!sessionStorage.getItem("lb-greeted"); } catch (e) {}
     function greetSoon() {
-      if (greeted) return;
+      if (greeted || PLAIN) return;
       greeted = true;
       try { sessionStorage.setItem("lb-greeted", "1"); } catch (e) {}
       setTimeout(() => {
@@ -960,6 +915,12 @@
       { who: PRANAV, text: "I loved making this one 😊" },
       { who: CLAUDE, text: "Take your time, we’re still building 🛠️" },
       { who: PRANAV, text: "Ask me about this one via Contact ✉️" },
+      { who: CLAUDE, text: "There’s a full story behind this one 📖" },
+      { who: PRANAV, text: "Go on, open it 😄" },
+      { who: CLAUDE, text: "The process is inside, not just the final shots" },
+      { who: PRANAV, text: "You have good taste 😌" },
+      { who: CLAUDE, text: "Still deciding? Start with this one" },
+      { who: PRANAV, text: "Scroll to the end, I wrote what I learned" },
     ]);
     let lingerT = null, lingerEl = null, lastLinger = 0;
     function watchLinger(target) {
@@ -983,9 +944,10 @@
     }
 
     /* --- 3. they dodge when you get too close --- */
-    const dodgeLines = ["Hey! 👋", "Catch me if you can 😄", "Oh, hi there", "Personal space! 😅", "👀"];
+    const dodgeLines = ["Hey! 👋", "Catch me if you can 😄", "Oh, hi there", "Personal space! 😅", "👀", "Whoa, close one 😮", "You’re quick!", "Okay, okay, I’m moving", "Is this tag? 🏃", "Almost got me"];
     let lastDodge = 0;
     function maybeDodge() {
+      if (PLAIN) return;
       if (performance.now() - lastDodge < 5000) return;
       for (const p of PEOPLE) {
         if (p.request || p.doing === "visitor" || p.doing === "chat" || p.doing === "build") continue;
@@ -1029,13 +991,14 @@
       const el = draggableAt(e.target);
       if (!el) return;
       const o = offsetOf(el);
-      drag = { el, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, moved: false };
+      drag = { el, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, moved: false,
+        slack: e.target.closest("a") ? 16 : 6 }; // a slightly shaky click on a link still opens it
     });
     addEventListener("pointermove", (e) => {
       if (!drag) return;
       if (e.buttons === 0) { endDrag(false); return; }
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      if (!drag.moved && Math.hypot(dx, dy) < drag.slack) return;
       if (!drag.moved) {
         drag.moved = true;
         root.classList.add("you-dragging");
@@ -1077,6 +1040,18 @@
       if (drag && drag.el === el) return scheduleFix(el);
       // nobody is looking at it? just put it back
       if (!inView(el)) { setOff(el, 0, 0); return; }
+      if (PLAIN) {
+        // nobody here to carry it home, so it glides back by itself
+        const t0 = performance.now();
+        const step = (now) => {
+          if (drag && drag.el === el) return;
+          const e = easeInOut(clamp((now - t0) / 420, 0, 1));
+          setOff(el, o.x * (1 - e), o.y * (1 - e));
+          if (e < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        return;
+      }
       const h = helper();
       if (!h) return scheduleFix(el);
       // an idle cursor drops whatever it was drifting towards and comes straight over
@@ -1106,7 +1081,7 @@
         if (!(drag && drag.el === el)) setOff(el, 0, 0);
         await sleep(140);
         deselect(p);
-        const q = quietSpot();
+        const q = quietSpot(null, p);
         if (q) await moveTo(p, () => q, rand(750, 1050));
       };
     }
@@ -1207,7 +1182,7 @@
       if (!chatBox.classList.contains("said")) closeChatIn(250);
     });
     addEventListener("keydown", (e) => {
-      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (PLAIN || e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       const a = document.activeElement;
       if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable)) return;
       e.preventDefault();
@@ -1216,6 +1191,17 @@
   }
 
   /* ---------------- Go ---------------- */
+  if (PLAIN) {
+    items.forEach(instant);
+    // once the page is up, fetch the remaining pictures so none are blank when scrolled to
+    const rest = () => {
+      const c = navigator.connection;
+      if (root.classList.contains("lite") || (c && c.saveData)) return;
+      document.querySelectorAll('main img[loading="lazy"]').forEach((i) => (i.loading = "eager"));
+    };
+    if (document.readyState === "complete") rest(); else addEventListener("load", rest, { once: true });
+    return;
+  }
   const start = () => {
     if (TEXT_ONLY) {
       // frames, images, buttons and lines build themselves as they scroll in

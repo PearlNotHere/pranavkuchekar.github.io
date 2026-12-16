@@ -362,6 +362,8 @@ a { color: inherit; }
    Live-build states (only active when <html class="lb">)
    ========================================================== */
 html.lb [data-b]:not(.is-built):not(.is-building) { opacity: 0; }
+/* listing pages in Studio: nothing is hidden first, so the page shows as soon as it arrives */
+html.lb:not([data-style="sketch"]):not([data-style="brutal"]) body[data-build="plain"] [data-b] { opacity: 1; }
 html.lb [data-b].is-building { opacity: 1; }
 html.lb [data-b="type"].is-building .u:not(.on) { opacity: 0; }
 html.lb [data-b] .u.on { animation: lb-in .18s ease-out both; }
@@ -612,7 +614,7 @@ html.lb [data-b="rule"].is-built.popped { animation: lb-rule .6s var(--ease-out)
 
 /* Visitors can pick things up */
 @media (hover: hover) and (pointer: fine) {
-  html.lb [data-b].is-built:not(a):not(.btn) { cursor: grab; }
+  html.lb [data-b].is-built:not(a):not(.btn):not(a *) { cursor: grab; }
 }
 html.you-dragging, html.you-dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
 .you-held { position: relative; z-index: 5; filter: drop-shadow(0 14px 26px rgba(0,0,0,.55)); }
