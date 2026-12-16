@@ -2,8 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
+  cancelFrame,
+  frame,
   motion,
-  useAnimationFrame,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -105,23 +106,14 @@ function VelocityText({
     return `${wrap(-copyWidth, 0, v)}px`;
   });
 
-  // the strip rests while it is off screen
-  const onScreen = useRef(true);
-  useEffect(() => {
-    const strip = copyRef.current && copyRef.current.closest('section');
-    if (!strip || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => { onScreen.current = e.isIntersecting; }, { rootMargin: '150px 0px' });
-    io.observe(strip);
-    return () => io.disconnect();
-  }, []);
-
   const directionFactor = useRef(1);
   const pace = useRef(1);
   const fling = useRef(0);
   const drag = useRef({ active: false, pointerId: -1, lastX: 0, lastTime: 0, velocity: 0, travel: 0 });
 
-  useAnimationFrame((t, delta) => {
-    if (reduceMotion || !onScreen.current) return;
+  const advance = useRef(null);
+  advance.current = delta => {
+    if (reduceMotion) return;
 
     const grab = drag.current;
     const seconds = Math.min(delta, 64) / 1000;
@@ -162,7 +154,23 @@ function VelocityText({
     const nextScale = scaleY.get() + (1 + scaleWithVelocity * surge - scaleY.get()) * ease;
     skewX.set(Math.abs(nextSkew) < 0.01 && !skewWithVelocity ? 0 : nextSkew);
     scaleY.set(Math.abs(nextScale - 1) < 0.0005 && !scaleWithVelocity ? 1 : nextScale);
-  });
+  };
+
+  // the frame loop only exists while the strip is on screen
+  useEffect(() => {
+    const strip = copyRef.current && copyRef.current.closest('section');
+    const tick = ({ delta }) => advance.current(delta);
+    if (!strip || typeof IntersectionObserver === 'undefined') {
+      frame.update(tick, true);
+      return () => cancelFrame(tick);
+    }
+    const io = new IntersectionObserver(([e]) => {
+      cancelFrame(tick);
+      if (e.isIntersecting) frame.update(tick, true);
+    }, { rootMargin: '60px 0px' });
+    io.observe(strip);
+    return () => { io.disconnect(); cancelFrame(tick); };
+  }, []);
 
   const handlePointerDown = event => {
     if (!draggable || (event.pointerType === 'mouse' && event.button !== 0)) return;

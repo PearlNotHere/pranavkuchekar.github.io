@@ -1,6 +1,6 @@
 /* Brutalist: everything has mass. Things wind up, hit, squash and settle; shadows land
    a beat after the block that casts them; colour slabs carry the pictures in. */
-import { gsap, ScrollTrigger, SplitText, $, $$, TOUCH, LITE, smoothScroll, lenis, reveals, release, canSplit, isHeading, pressable, island, layer, clamp } from "./core.js";
+import { gsap, SplitText, $, $$, TOUCH, LITE, smoothScroll, lenis, reveals, release, canSplit, isHeading, pressable, island, layer, clamp } from "./core.js";
 import "./brutal.css";
 
 const SLABS = ["#ffd23f", "#3bceac", "#ee4266", "#b892ff", "#4cc9f0"];
@@ -57,8 +57,10 @@ function shapes() {
   // the idle float uses translate/rotate, so it adds to the scroll swing (transform) instead of fighting it
   els.forEach((e) => (e.style.animationName = "br-bob"));
   const s = els.map((_, i) => ({ y: 0, v: 0, r: 0, w: 0, k: 70 + i * 22, m: 0.8 + i * 0.35 }));
-  gsap.ticker.add((_, dt) => {
-    const t = Math.min(dt, 34) / 1000, push = clamp(lenis.velocity, -90, 90);
+  let raf = 0, last = 0;
+  const swing = (now) => {
+    const t = Math.min(last ? now - last : 16, 34) / 1000, push = clamp(lenis.velocity, -90, 90);
+    last = now;
     els.forEach((e, i) => {
       const o = s[i];
       o.v += (-o.k * o.y - 5.5 * o.v - push * 46 * o.m) * t; o.y += o.v * t;
@@ -68,7 +70,10 @@ function shapes() {
       const sq = clamp(Math.abs(o.v) / 2600, 0, 0.16);
       e.style.transform = `translateY(${o.y.toFixed(2)}px) rotate(${((i === 1 ? 12 : 0) + o.r).toFixed(2)}deg) scale(${(1 - sq * 0.7).toFixed(3)}, ${(1 + sq).toFixed(3)})`;
     });
-  });
+    raf = s.every((o) => o.still) && Math.abs(push) < 0.05 ? 0 : requestAnimationFrame(swing);
+    if (!raf) last = 0;
+  };
+  lenis.on("scroll", () => { if (!raf) raf = requestAnimationFrame(swing); }); // rests once they hang still
 }
 
 async function marquee() {
@@ -107,5 +112,4 @@ export default function brutal() {
   reveals({ step: 48, max: 700, enter });
   toolbox();
   if (!LITE) shapes();
-  ScrollTrigger.refresh();
 }

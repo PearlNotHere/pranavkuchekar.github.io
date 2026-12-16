@@ -1,6 +1,6 @@
 /* Sketch: animated the way drawings are. Everything holds for two frames, outlines are
    drawn before they are filled, lines "boil" while you hold them, tape follows through. */
-import { gsap, ScrollTrigger, SplitText, $, $$, TOUCH, LITE, onTwos, smoothScroll, reveals, release, canSplit, isHeading, pressable, island, layer } from "./core.js";
+import { gsap, SplitText, $, $$, TOUCH, LITE, onTwos, smoothScroll, reveals, release, canSplit, isHeading, pressable, island, layer } from "./core.js";
 import "./sketch.css";
 
 const FRAMES = ".card, .case-media, .pslide, .portrait, .hero-meta";
@@ -110,11 +110,25 @@ async function sparks() {
   addEventListener("pointerdown", (e) => { if (!e.button && ref.current) ref.current.spark(e.clientX, e.clientY); }, { passive: true });
 }
 
+/* the margin doodles keep their CSS keyframes, but are turned like pages of a flip book:
+   15 drawings a second instead of repainting on every screen refresh */
+function doodles() {
+  const list = $$(".bg-live.sketch svg, .bg-live.sketch path").flatMap((el) => el.getAnimations());
+  if (!list.length) return;
+  list.forEach((a) => a.pause());
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now(), dt = now - last;
+    last = now;
+    if (!document.hidden) list.forEach((a) => { a.currentTime += dt; });
+  }, 66);
+}
+
 export default function sketch() {
   smoothScroll();
   pressable(".btn, .tb-btn, .sb-opt, .chip", { squash: "1.06 0.9" });
   reveals({ step: 85, enter });
   boil();
+  doodles();
   if (!LITE) { sticker().catch(() => {}); sparks().catch(() => {}); }
-  ScrollTrigger.refresh();
 }

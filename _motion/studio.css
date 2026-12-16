@@ -2,6 +2,7 @@
 .st-grid { position: absolute; inset: -40px; animation: st-drift 24s linear infinite; }
 @keyframes st-drift { to { transform: translate(28.4px, 28.4px); } }
 @media (prefers-reduced-motion: reduce) { .st-grid { animation: none; } }
+.bg-live .st-grid canvas { inset: 0; width: 100%; height: 100%; }
 .bg-live.studio.has-grid .dots { display: none; }
 /* letters land with a little weight instead of fading; pictures drop, squash and settle */
 html.mx.lb [data-mode="char"] .u.on { display: inline-block; animation: st-letter .22s cubic-bezier(.2,1.5,.4,1) both; transform-origin: 50% 90%; }

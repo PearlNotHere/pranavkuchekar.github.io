@@ -14,7 +14,7 @@ html { scroll-padding-top: calc(var(--tb-h) + 24px); }
   transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 2px; padding: 5px 5px 5px 14px;
   border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
-  background: rgba(18,18,18,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: rgba(18,18,18,.98);
   box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.3);
   font: 500 12.5px/1 var(--f-ui); color: var(--ink-2);
   animation: sd-float 5s ease-in-out infinite;
@@ -211,9 +211,9 @@ html:not([data-style]) body { background: #0b0b0b; }
 
 /* Studio: soft drifting light over a slowly sliding dot grid */
 .bg-live.studio .dots { inset: -40px; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); background-size: 28px 28px; animation: bg-slide 40s linear infinite; }
-.bg-live.studio .spot { width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(60px); opacity: .55; }
-.bg-live.studio .s1 { left: -20vmax; top: -25vmax; background: radial-gradient(circle, rgba(255,255,255,.07), transparent 60%); animation: bg-orbit 32s ease-in-out infinite alternate; }
-.bg-live.studio .s2 { right: -25vmax; bottom: -30vmax; background: radial-gradient(circle, rgba(194,65,47,.09), transparent 60%); animation: bg-orbit 38s ease-in-out infinite alternate-reverse; }
+.bg-live.studio .spot { width: 70vmax; height: 70vmax; opacity: .55; } /* soft edges come from the gradient: a live blur this size is very slow */
+.bg-live.studio .s1 { left: -20vmax; top: -25vmax; background: radial-gradient(circle closest-side, rgba(255,255,255,0.0658) 0%, rgba(255,255,255,0.0539) 20%, rgba(255,255,255,0.0364) 40%, rgba(255,255,255,0.0182) 60%, rgba(255,255,255,0.007) 75%, rgba(255,255,255,0.0018) 88%, transparent); animation: bg-orbit 32s ease-in-out infinite alternate; }
+.bg-live.studio .s2 { right: -25vmax; bottom: -30vmax; background: radial-gradient(circle closest-side, rgba(194,65,47,0.0846) 0%, rgba(194,65,47,0.0693) 20%, rgba(194,65,47,0.0468) 40%, rgba(194,65,47,0.0234) 60%, rgba(194,65,47,0.009) 75%, rgba(194,65,47,0.0022) 88%, transparent); animation: bg-orbit 38s ease-in-out infinite alternate-reverse; }
 @keyframes bg-slide { to { transform: translate(28px, 28px); } }
 @keyframes bg-orbit { 50% { transform: translate(12vw, 8vh) scale(1.1); } 100% { transform: translate(-6vw, 14vh) scale(.95); } }
 

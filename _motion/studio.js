@@ -1,7 +1,8 @@
 /* Studio: the two cursors still build the page (assets/live.js). This adds what a canvas
    in a design tool would have: a surface that gives under the pointer, light that follows
    it, and a bio that comes into focus as it is read. */
-import { gsap, ScrollTrigger, $, $$, TOUCH, LITE, smoothScroll, pressable, island, layer } from "./core.js";
+import { smoothScroll } from "./scroll.js";
+import { $, $$, TOUCH, LITE, clamp, pressable, layer } from "./util.js";
 import "./studio.css";
 
 export default function studio() {
@@ -10,13 +11,13 @@ export default function studio() {
 
   if (!LITE) {
     const bg = $(".bg-live.studio");
-    if (bg) import("./react-bits/DotGrid.jsx").then(({ default: DotGrid }) => {
-      const host = layer("st-grid", bg);
-      bg.classList.add("has-grid");
-      return island(host, (h) => h(DotGrid, {
+    if (bg) import("./dotgrid.js").then(({ default: dotGrid }) => {
+      const canvas = document.createElement("canvas");
+      layer("st-grid", bg).append(canvas);
+      if (dotGrid(canvas, {
         dotSize: 2.4, gap: 26, baseColor: "#3d3d3d", activeColor: "#8fb0ff", proximity: 150, strength: 0.9,
         shockRadius: 260, shockStrength: 3.2, swell: 1.1, glow: 0.25, returnDuration: 0.9, dpr: 1.5,
-      }));
+      })) bg.classList.add("has-grid");
     }).catch(() => bg.classList.remove("has-grid"));
   }
 
@@ -51,7 +52,31 @@ export default function studio() {
   if (bio) {
     const focus = () => {
       const words = $$(".u", bio).filter((u) => !u.closest("em"));
-      gsap.fromTo(words, { color: "#5c5c59" }, { color: "#f3f3f1", stagger: 0.5, duration: 1, ease: "none", scrollTrigger: { trigger: bio, start: "top 78%", end: "bottom 52%", scrub: 0.4 } });
+      const FROM = [92, 92, 89], TO = [243, 243, 241], span = 0.5 * (words.length - 1) + 1;
+      const seen = [];
+      let now = -1, last = 0, raf = 0;
+      const step = (t) => {
+        const r = bio.getBoundingClientRect(), H = innerHeight;
+        const goal = clamp((0.78 * H - r.top) / (0.26 * H + r.height), 0, 1);
+        const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
+        last = t;
+        now = now < 0 ? goal : now + (goal - now) * (1 - Math.exp(-dt / 0.12));
+        if (Math.abs(goal - now) < 0.001) now = goal;
+        words.forEach((w, i) => {
+          const k = Math.round(clamp(now * span - i * 0.5, 0, 1) * 50) / 50;
+          if (seen[i] === k) return;
+          seen[i] = k;
+          w.style.color = `rgb(${FROM.map((v, c) => Math.round(v + (TO[c] - v) * k)).join(" ")})`;
+        });
+        raf = now === goal ? 0 : requestAnimationFrame(step);
+        if (!raf) last = 0;
+      };
+      const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) addEventListener("scroll", wake, { passive: true });
+        else window.removeEventListener("scroll", wake);
+        wake();
+      }).observe(bio);
     };
     if (bio.classList.contains("is-built")) focus();
     else {
@@ -59,5 +84,4 @@ export default function studio() {
       mo.observe(bio, { attributes: true, attributeFilter: ["class"] });
     }
   }
-  ScrollTrigger.refresh();
 }

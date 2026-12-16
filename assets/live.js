@@ -223,6 +223,7 @@
       if (dur == null) dur = clamp(230 + dist * 0.55, 230, 870);
       dur /= p.speed || BASE_SPEED;
       if (p.tween) p.tween.resolve();
+      wakeLoop();
       p.tween = { start, target, t0: performance.now(), dur, arc: rand(-0.12, 0.12) * dist, resolve };
     });
   }
@@ -236,7 +237,12 @@
   };
 
   // one frame loop drives every cursor, selection box and caret
+  // it stops while nothing moves, and wakes with the next move, selection or typed letter
+  let looping = false;
+  function wakeLoop() { if (!looping && !PLAIN) { looping = true; requestAnimationFrame(frame); } }
   function frame(now) {
+    const writes = []; // measure everything first, then change the page: one layout per frame
+    const later = (...a) => writes.push(a);
     PEOPLE.forEach((p) => {
       const tw = p.tween;
       if (tw) {
@@ -250,8 +256,8 @@
         p.y = tw.start.y + dy * e + (dx / len) * off;
         if (t >= 1) { p.tween = null; tw.resolve(); }
       }
-      put(p.el, "transform", `translate3d(${Math.round(p.x - 3)}px, ${Math.round(p.y - 2)}px, 0)`);
-      if (p.ghost) p.ghost.style.transform = `translate3d(${Math.round(p.x + 10)}px, ${Math.round(p.y + 12)}px, 0)`;
+      later(p.el, "transform", `translate3d(${Math.round(p.x - 3)}px, ${Math.round(p.y - 2)}px, 0)`);
+      if (p.ghost) later(p.ghost, "transform", `translate3d(${Math.round(p.x + 10)}px, ${Math.round(p.y + 12)}px, 0)`);
 
       const s = p.sel;
       if (s.target) {
@@ -260,26 +266,29 @@
         let sx = r.left, sy = r.top;
         if (s.origin === "br") { sx = r.right - w; sy = r.bottom - h; }
         else if (s.origin === "c") { sx = r.left + (r.width - w) / 2; sy = r.top + (r.height - h) / 2; }
-        put(s.el, "transform", `translate3d(${sx - 1}px, ${sy - 1}px, 0)`);
-        put(s.el, "width", w + 2 + "px");
-        put(s.el, "height", h + 2 + "px");
-        put(s.size, "text", Math.round(w) + " × " + Math.round(h));
+        later(s.el, "transform", `translate3d(${sx - 1}px, ${sy - 1}px, 0)`);
+        later(s.el, "width", w + 2 + "px");
+        later(s.el, "height", h + 2 + "px");
+        later(s.size, "text", Math.round(w) + " × " + Math.round(h));
       }
       const c = p.caret;
       if (c.unit) {
         const r = c.unit.getBoundingClientRect();
-        put(c.el, "transform", `translate3d(${r.right + 1}px, ${r.top + r.height * 0.1}px, 0)`);
-        put(c.el, "height", r.height * 0.85 + "px");
+        later(c.el, "transform", `translate3d(${r.right + 1}px, ${r.top + r.height * 0.1}px, 0)`);
+        later(c.el, "height", r.height * 0.85 + "px");
       }
     });
-    requestAnimationFrame(frame);
+    writes.forEach((a) => put(...a));
+    if (PEOPLE.some((p) => p.tween || p.ghost || p.sel.target || p.caret.unit)) requestAnimationFrame(frame);
+    else looping = false;
   }
-  if (!PLAIN) requestAnimationFrame(frame);
+  wakeLoop();
 
   function select(p, el, origin = "tl") {
     const s = p.sel;
     s.origin = origin;
     s.target = el;
+    wakeLoop();
     s.progress = 0;
     s.name.textContent = layerName(el);
     s.el.classList.add("show");
@@ -520,6 +529,7 @@
         if (!inView(el)) { units.forEach((u) => u.classList.add("on")); break; }
         units[i].classList.add("on");
         p.caret.unit = units[i];
+        wakeLoop();
         if (i % drift === 0 && !p.tween) {
           const u = units[i];
           const ox = rand(10, 22), oy = rand(4, 14);
@@ -705,10 +715,13 @@
   // stay where you are; only step aside if text has scrolled in underneath
   async function rest(p, ms) {
     const until = performance.now() + ms;
-    let covered = 0;
+    let covered = 0, checkedAt = null;
     while (performance.now() < until && !hasWork() && !anyRequest()) {
       await sleep(400);
       if (p === CLAUDE && pendingReply && performance.now() > pendingReply.at) return;
+      // what is underneath only changes when the page scrolls
+      if (checkedAt === scrollY && !covered) continue;
+      checkedAt = scrollY;
       covered = isQuiet(p.x, p.y) ? 0 : covered + 1;
       if (covered > 2) return;
     }
@@ -1193,13 +1206,6 @@
   /* ---------------- Go ---------------- */
   if (PLAIN) {
     items.forEach(instant);
-    // once the page is up, fetch the remaining pictures so none are blank when scrolled to
-    const rest = () => {
-      const c = navigator.connection;
-      if (root.classList.contains("lite") || (c && c.saveData) || /^project/.test(document.body.dataset.page)) return; // project pages are too heavy for this
-      document.querySelectorAll('main img[loading="lazy"]').forEach((i) => (i.loading = "eager"));
-    };
-    if (document.readyState === "complete") rest(); else addEventListener("load", rest, { once: true });
     return;
   }
   const start = () => {

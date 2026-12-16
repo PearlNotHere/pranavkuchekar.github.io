@@ -1,28 +1,17 @@
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
+import { smoothScroll as makeScroll } from "./scroll.js";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
-export { gsap, ScrollTrigger, SplitText };
+import { root, TOUCH, LITE, $, $$ } from "./util.js";
+export * from "./util.js";
 
-export const root = document.documentElement;
-export const TOUCH = matchMedia("(pointer: coarse)").matches;
-export const LITE = root.classList.contains("lite");
-export const $ = (s, c = document) => c.querySelector(s);
-export const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const lerp = (a, b, t) => a + (b - a) * t;
+gsap.registerPlugin(SplitText);
+export { gsap, SplitText };
 
-/* ---------- smooth scroll: Lenis, driven by the GSAP ticker (the only driver) ---------- */
+/* ---------- smooth scroll: Lenis, with its own frame loop that rests when the page is still ---------- */
 export let lenis = null;
-export function smoothScroll(options = {}) {
-  lenis = new Lenis({ autoRaf: false, lerp: 0.115, anchors: true, stopInertiaOnNavigate: true, ...options });
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-  addEventListener("popstate", () => lenis.reset());
+export function smoothScroll() {
+  lenis = makeScroll();
   return lenis;
 }
 
@@ -64,32 +53,8 @@ export function reveals({ step, max = 900, enter }) {
   items.forEach((el) => io.observe(el));
 }
 
-/* ---------- press: squash on the way down, stretch and settle on release ---------- */
-/* uses the standalone `scale` property, so it never fights hover transforms */
-export function pressable(selector, { squash = "1.05 0.88", out = 620 } = {}) {
-  const SPRING = "linear(0, 0.42 9%, 1.12 21%, 1.22 27%, 1.06 41%, 0.95 52%, 0.99 66%, 1.015 77%, 1)";
-  addEventListener("pointerdown", (e) => {
-    const el = e.target.closest && e.target.closest(selector);
-    if (!el || e.button) return;
-    const down = el.animate([{ scale: "1 1" }, { scale: squash }], { duration: 90, easing: "cubic-bezier(.3,0,.2,1)", fill: "forwards" });
-    const up = () => {
-      removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
-      el.animate([{ scale: squash }, { scale: "1 1" }], { duration: out, easing: SPRING });
-      down.cancel();
-    };
-    addEventListener("pointerup", up); addEventListener("pointercancel", up);
-  }, { passive: true });
-}
-
 /* ---------- React islands: always in new, empty, decorative nodes ---------- */
 export async function island(host, render) {
   const [{ createElement }, { createRoot }] = await Promise.all([import("react"), import("react-dom/client")]);
   createRoot(host, { onUncaughtError: () => host.remove() }).render(render(createElement));
-}
-export function layer(cls, parent = document.body, where = "append") {
-  const d = document.createElement("div");
-  d.className = cls;
-  d.setAttribute("aria-hidden", "true");
-  parent[where](d);
-  return d;
 }
