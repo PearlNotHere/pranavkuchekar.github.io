@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="../assets/canvas.css?v=83">
   <link rel="stylesheet" href="../assets/case.css?v=83">
   <link rel="stylesheet" href="../assets/styles.css?v=83">
+  <link rel="stylesheet" href="../assets/proto.css?v=1">
 </head>
 <body data-page="project-radium-app" data-build="plain">
 
@@ -72,6 +73,83 @@
           <div class="cs-grid">
             <h2 class="cs-h" data-b="type" data-name="Heading">Overview</h2>
             <div class="cs-cols cs-c3 cs-txt" data-b="box" data-name="Columns"><div><h3>The shop</h3><p>A small local business that takes most orders in person.</p></div><div><h3>The app</h3><p>Browse by material and style, customise a design or upload your own, pay by UPI, then track the order.</p></div><div><h3>The screens</h3><p>Home, search and categories, design detail, order with payment, and order accepted.</p></div></div>
+          </div>
+        </section>
+
+        <section class="sec cs-sec" data-section="Try the app">
+          <div class="cs-grid">
+            <h2 class="cs-h" data-b="type" data-name="Heading">Try the app</h2>
+            <p class="cs-text" data-b="type" data-name="Text">The final screens, rebuilt in code with a little polish. Search, pick a decal, change its material and size, and pay with UPI.</p>
+            <div class="cs-wide pv ra" data-proto="radium" style="--pv-bg:#e9e9e6;--pv-accent:#ffffff;--pv-ink:#111;--pv-mark:#111">
+              <div class="pv-stage"><div class="pv-dev" data-kind="phone"><div class="pv-vp"><div class="pv-scr" data-w="360" role="group" aria-label="Radium app prototype">
+
+                <div class="pv-s ra-home" data-s="home" data-step="home" data-say="Home starts with search, then materials to explore. Search, or tap Customize now.">
+                  <header class="ra-top"><button data-soon="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h3>Radium</h3><button data-soon="No new updates" class="ra-tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg>News</button><button data-soon="Your cart is empty" class="ra-tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10h10.2L20 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Cart</button></header>
+                  <button class="ra-search" data-go="cat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Custom stickers design</button>
+                  <div class="ra-band">
+                    <div class="ra-h"><b>Materials</b><button data-go="cat">Explore</button></div>
+                    <div class="ra-grid"><button data-go="cat">Aluminum</button><button data-go="cat">Reflective</button><button data-go="cat">Custom Fonts</button><button data-go="cat">Neon Plates</button><button data-go="cat">Sticker Decals</button><button data-go="cat">More Options</button></div>
+                    <div class="ra-promo"><h4>Customization Options</h4><p>Discover our latest designs</p><button data-go="cat">Customize now</button></div>
+                    <i class="ra-dots"><b></b><b></b><b></b></i>
+                  </div>
+                  <nav class="ra-nav"><button data-soon="You’re home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Back</button><button data-soon="Chat with the shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l1-4a7 7 0 1 1 3 3z"/></svg>Chat</button><button data-soon="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</button></nav>
+                </div>
+
+                <div class="pv-s" data-s="cat" data-step="cat" data-say="Results come first; categories narrow them. Pick a style, then tap a decal.">
+                  <header class="ra-sbar"><button data-back class="ra-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Back</button><span>Search for designs, colours…</span></header>
+                  <div class="ra-results">
+                    <button data-go="item" data-d="d1"><img loading="lazy" decoding="async" src="work/radium-app/p/d1.webp" width="300" height="229" alt="Multicolour stripes livery"><i>♡ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10h10.2L20 7H7"/></svg></i></button>
+                    <button data-go="item" data-d="d2"><img loading="lazy" decoding="async" src="work/radium-app/p/d2.webp" width="300" height="229" alt="Neon green and pink livery"><i>♡ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10h10.2L20 7H7"/></svg></i></button>
+                    <button data-go="item" data-d="d3"><img loading="lazy" decoding="async" src="work/radium-app/p/d3.webp" width="300" height="229" alt="Blue and red racing livery"><i>♡ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10h10.2L20 7H7"/></svg></i></button>
+                  </div>
+                  <div class="ra-band ra-cats">
+                    <div class="ra-h"><h4>Categories</h4></div>
+                    <div class="ra-chips" data-group="cats"><button class="on" data-pick="classic" aria-pressed="true">Classic</button><button data-pick="custom" aria-pressed="false">Custom</button><button data-pick="elegant" aria-pressed="false">Elegant</button><button data-pick="modern" aria-pressed="false">Modern</button><button data-pick="fun" aria-pressed="false">Fun</button><button data-pick="vibrant" aria-pressed="false">Vibrant</button><button data-pick="unique" aria-pressed="false">Unique</button></div>
+                    <div class="ra-promo ra-else"><p>Searching for something else ?</p><button data-go="item" data-d="flames">Customize now</button></div>
+                  </div>
+                </div>
+
+                <div class="pv-s ra-item" data-s="item" data-step="item" data-say="Material changes the finish you see. Size sets the price. Try Radium, then Matte.">
+                  <div class="ra-hero" data-mat="radium"><img loading="lazy" decoding="async" class="ra-art" src="work/radium-app/p/flames.webp" width="360" height="369" alt="Custom car decal on a car"><img loading="lazy" decoding="async" class="ra-glow" src="work/radium-app/p/flames.webp" width="360" height="369" alt=""><i class="ra-sheen"></i><button data-back class="ra-hb" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button><span class="ra-badge">Radium · glows at night</span></div>
+                  <div class="ra-body">
+                    <div class="ra-title"><h4>Custom Car Decals</h4><b class="ra-price">₹899</b></div>
+                    <small>Materials</small>
+                    <div class="ra-opts" data-group="mat"><button data-pick="reflective" aria-pressed="false">Reflective</button><button class="on" data-pick="radium" aria-pressed="true">Radium</button><button data-pick="matte" aria-pressed="false">Matte</button></div>
+                    <small>Size Options</small>
+                    <div class="ra-opts ra-dark" data-group="size"><button data-pick="699" aria-pressed="false">Small</button><button class="on" data-pick="899" aria-pressed="true">Med</button><button data-pick="1099" aria-pressed="false">Large</button><button data-pick="1299" aria-pressed="false">XL</button><button data-pick="1499" aria-pressed="false">Custom</button></div>
+                    <div class="ra-acc"><button data-soon="More designs in this style">Designs<span>›</span></button><button data-soon="Fonts, colours and placement">Customization options<span>›</span></button><button data-soon="Ships in 3–5 days with live tracking">Delivery and Tracking<span>›</span></button></div>
+                    <button class="ra-up" data-act="upload"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="30" height="26" rx="3"/><path d="M6 30l9-9 8 8 5-5 8 8"/><circle cx="28" cy="18" r="3"/><circle cx="36" cy="34" r="8" class="ra-plus"/><path d="M36 30v8M32 34h8" class="ra-pl"/></svg><span>Add your design here</span></button>
+                    <button class="ra-cta" data-go="order">Proceed to Buy</button>
+                  </div>
+                </div>
+
+                <div class="pv-s ra-order" data-s="order" data-step="order" data-say="One screen to review the order and choose a UPI app. Pick one, then Proceed.">
+                  <header class="ra-sbar"><button data-back class="ra-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button></header>
+                  <img loading="lazy" decoding="async" class="ra-truck" src="work/radium-app/p/truck.webp" width="200" height="194" alt="">
+                  <h4>Your Order</h4><p class="ra-shop">Radium Shop</p>
+                  <div class="ra-line"><div><b>1x Car Decal</b><span>Custom Radium stickers · <i class="ra-mat">Radium</i>, <i class="ra-sz">Med</i></span><span class="ra-row"><b class="ra-price">₹899</b><button data-back>Customize</button></span></div><img loading="lazy" decoding="async" src="work/radium-app/p/flames.webp" width="360" height="369" alt=""></div>
+                  <button class="ra-more" data-soon="Add another design to this order">+ Add more Designs</button>
+                  <div class="ra-upi-h"><span>UPI/BHIM</span><button data-soon="Pay by card or cash on delivery">Change</button></div>
+                  <small class="ra-sel">Select your UPI app</small>
+                  <div class="ra-upi" data-group="upi"><button data-pick="BHIM" aria-pressed="false"><img loading="lazy" decoding="async" src="work/radium-app/p/bhim.webp" width="150" height="54" alt="BHIM"></button><button data-pick="PhonePe" aria-pressed="false"><img loading="lazy" decoding="async" src="work/radium-app/p/phonepe.webp" width="150" height="54" alt="PhonePe"></button><button data-pick="Paytm" aria-pressed="false"><img loading="lazy" decoding="async" src="work/radium-app/p/paytm.webp" width="150" height="54" alt="Paytm"></button><button data-pick="Google Pay" aria-pressed="false"><img loading="lazy" decoding="async" src="work/radium-app/p/gpay.webp" width="150" height="54" alt="Google Pay"></button></div>
+                  <button class="ra-other" data-soon="Any UPI app works">OTHER UPI APPS</button>
+                  <button class="ra-cta ra-pay" data-act="pay">Proceed <span>»</span></button>
+                </div>
+
+                <div class="pv-s ra-done" data-s="done" data-step="done" data-say="The order is accepted, with tracking one tap away.">
+                  <div class="ra-burst"><img loading="lazy" decoding="async" src="work/radium-app/p/done.webp" width="360" height="314" alt=""></div>
+                  <h4>Your Order Has Been Accepted</h4>
+                  <p>Your item has been placed and is on its way to being processed</p>
+                  <div class="ra-track"><span class="on">Placed</span><span>Printing</span><span>Shipped</span><span>Delivered</span></div>
+                  <button class="ra-cta ra-grey" data-soon="Printing starts within 24 hours">Track Order</button>
+                  <button class="ra-link" data-act="home">Back to home</button>
+                </div>
+
+              </div></div></div></div>
+              <div class="pv-side"><p class="pv-say" aria-live="polite"></p><p class="pv-label">Flows</p>
+                <ol class="pv-map"><li><button data-jump="home">Home</button></li><li><button data-jump="cat">Search and categories</button></li><li><button data-jump="item">Customise</button></li><li><button data-jump="order">Order and pay</button></li><li><button data-jump="done">Accepted</button></li></ol>
+                <button class="pv-reset">Start over</button></div>
+            </div>
           </div>
         </section>
 
@@ -123,5 +201,6 @@
   <script type="module" src="../assets/motion/app-v72.js"></script>
   <script src="../assets/styles.js?v=83" defer></script>
   <script src="../assets/live.js?v=83" defer onerror="document.documentElement.classList.remove('lb')"></script>
+  <script src="../assets/proto.js?v=1" defer></script>
 </body>
 </html>

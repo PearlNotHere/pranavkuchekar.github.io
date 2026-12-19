@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="../assets/canvas.css?v=83">
   <link rel="stylesheet" href="../assets/case.css?v=83">
   <link rel="stylesheet" href="../assets/styles.css?v=83">
+  <link rel="stylesheet" href="../assets/proto.css?v=1">
 </head>
 <body data-page="project-iith-dashboard" data-build="plain">
 
@@ -72,6 +73,119 @@
           <div class="cs-grid">
             <h2 class="cs-h" data-b="type" data-name="Heading">Overview</h2>
             <div class="cs-cols cs-c3 cs-txt" data-b="box" data-name="Columns"><div><h3>Daily</h3><p>The home screen shows the next class, bus timings between the main gate and hostel circle, and the mess menu.</p></div><div><h3>Getting around</h3><p>Cab sharing lists rides by date and route, with free seats, so students can join one going their way.</p></div><div><h3>Campus life</h3><p>Announcements from clubs and departments, and a shop for club and batch merchandise.</p></div></div>
+          </div>
+        </section>
+
+        <section class="sec cs-sec" data-section="Try the app">
+          <div class="cs-grid">
+            <h2 class="cs-h" data-b="type" data-name="Heading">Try the app</h2>
+            <p class="cs-text" data-b="type" data-name="Text">The final screens, rebuilt in code with a little polish so you can use them. Sign in, filter announcements, join a cab and buy a hoodie.</p>
+            <div class="cs-wide pv ii" data-proto="iith" style="--pv-bg:#1b1b1b;--pv-accent:#f15a24">
+              <div class="pv-stage"><div class="pv-dev" data-kind="phone"><div class="pv-vp"><div class="pv-scr" data-w="360" role="group" aria-label="IITH Dashboard prototype">
+
+                <div class="pv-s ii-signin" data-s="signin" data-step="signin" data-say="Students sign in with Google, or look around without logging in.">
+                  <img loading="lazy" decoding="async" class="ii-logo" src="work/iith-dashboard/p/logo.webp" width="216" height="249" alt="">
+                  <p class="ii-welcome">Welcome to<br><b>IITH <em>Dashboard</em></b></p>
+                  <div class="ii-auth">
+                    <button class="ii-wide" data-go="home"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34a853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10z"/><path fill="#ea4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Sign in with Google</button>
+                    <span>Or</span>
+                    <button class="ii-wide" data-go="home">Continue without Login</button>
+                  </div>
+                </div>
+
+                <div class="pv-s ii-home" data-s="home" data-step="home" data-say="Home groups the day: the next class, buses, the mess menu, then services. Open the menu, or tap Cab Sharing or Merch.">
+                  <header class="ii-hi"><div><small>Good Morning</small><b>Smaron Boruah</b></div><button class="ii-bell" data-go="news" aria-label="Announcements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><i></i></button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/avatar.webp" width="48" height="48" alt=""></header>
+                  <div class="ii-card"><h3>Schedule</h3><div class="ii-row ii-class"><b>9:00AM</b><div><small>MA1120</small>Vector Calculus<small>A-301</small></div></div></div>
+                  <div class="ii-card"><h3>Bus Timings</h3><div class="ii-row">Main Gate <em>→</em> Hostel Circle <span>15 min</span></div><div class="ii-row">Hostel Circle <em>→</em> Main Gate <span>15 min</span></div></div>
+                  <div class="ii-card"><h3>Mess Menu</h3><button class="ii-row ii-meal" data-toggle aria-pressed="false"><span>Breakfast<small>7:30AM - 9:30AM</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6.5 8.5 10 12l3.5-3.5"/></svg></button><p class="ii-menu">Idli, sambar and chutney · Bread, butter and jam · Boiled eggs · Tea, coffee and milk</p></div>
+                  <div class="ii-card"><h3>Services</h3><div class="ii-svc">
+                    <button data-go="cab"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/cab.webp" width="84" height="84" alt="">Cab Sharing</button>
+                    <button data-soon="City Bus is not part of this prototype"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/bus.webp" width="84" height="84" alt="">City Bus</button>
+                    <button data-soon="Lost &amp; Found is not part of this prototype"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/lost.webp" width="84" height="84" alt="">Lost &amp; Found</button>
+                    <button data-soon="IITH Community is not part of this prototype"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/community.webp" width="84" height="84" alt="">IITH Community</button>
+                    <button data-go="shop"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/merch.webp" width="84" height="84" alt="">Merch</button>
+                    <button data-soon="Face Scan is not part of this prototype"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/face.webp" width="84" height="84" alt="">Face Scan</button>
+                  </div></div>
+                </div>
+
+                <div class="pv-s" data-s="news" data-step="news" data-say="Filter announcements by All, Unread or Important. Tap a post to read it.">
+                  <header class="ii-bar"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Announcements</h3><span class="ii-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></span></header>
+                  <div class="ii-chips" data-group="news"><button class="on" data-pick="all" aria-pressed="true">All</button><button data-pick="unread" aria-pressed="false">Unread</button><button data-pick="important" aria-pressed="false">Important</button><button data-soon="More filters: Alerts, Updates, Events, Courses, Mess…">More Filters...</button></div>
+                  <div class="ii-feed">
+                    <button class="ii-post" data-go="post" data-tags="all unread"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/post.webp" width="520" height="293" alt=""><div class="ii-by"><b>Lambda, IIT Hyderabad</b><small>Sep 20,2025</small></div><h4>Go Lang - Springboot Camp</h4><p>Lambda IITH is hosting a Golang Session to help you dive deep into one of the most powerful and efficient programming languages.</p></button>
+                    <button class="ii-post" data-go="post" data-tags="all"><div class="ii-by"><b>Lambda, IIT Hyderabad</b><small>Sep 20,2025 <i class="ii-tag ii-purple">Lambda</i></small></div><h4>Lambda IITH Hackathon – Code. Build. Win!</h4><p>We’re bringing you an intense hackathon where you can showcase your skills, solve real-world problems, and compete for exciting prizes!</p></button>
+                    <button class="ii-post" data-go="post" data-tags="all unread important"><div class="ii-by"><b>Mess Secretary</b><small>Sep 20,2025 <i class="ii-tag">Important</i></small></div><h4>Mess Registration</h4><p>Registration for next semester’s mess opens this week. Choose your mess before the deadline.</p></button>
+                  </div>
+                </div>
+
+                <div class="pv-s" data-s="post" data-step="news" data-say="A post opens in full, with its tag and any form link.">
+                  <header class="ii-bar ii-left"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Lambda, IIT Hyderabad</h3></header>
+                  <div class="ii-read"><small>Sep 20,2025 <i class="ii-tag">Important</i></small><h4>Quarterly Performance Review</h4><img loading="lazy" decoding="async" src="work/iith-dashboard/p/post.webp" width="520" height="293" alt=""><p>Join us for a review of our performance over the last quarter. We will discuss key achievements and areas for improvement, and plan the next quarter together.</p><p>Form link: <a href="#" data-soon="Opens the club’s form">https://googleforms.somethingsomething</a></p></div>
+                </div>
+
+                <div class="pv-s" data-s="cab" data-step="cab" data-say="Rides are listed by date and route with free seats. Open a ride and join it. It moves to My Rides.">
+                  <header class="ii-bar"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Cab Sharing</h3><span></span></header>
+                  <div class="ii-seg" data-group="rides"><button class="on" data-pick="all" aria-pressed="true">All Rides</button><button data-pick="mine" aria-pressed="false">My Rides</button></div>
+                  <div class="ii-rides">
+                    <div class="ii-ride open" data-r="1"><button class="ii-rh" data-act="ride" aria-expanded="true"><span><small>Wed, 19th June, 2023</small><small>10:00 AM - 11:00 AM</small><b>IITH <em>→</em> Lingampally Stn.</b></span><span class="ii-seats"><small>Available seats</small><b>2</b></span></button>
+                      <div class="ii-rx"><div><div class="ii-note"><span>Note: +91 9XXXX XXXXX</span><button class="ii-join" data-act="join">Join</button></div><div class="ii-trav"><span><b>Travellers</b><small>Ankit Sharma, Anik Jain</small></span><button data-soon="Opens the traveller’s profile">View Profile</button></div></div></div></div>
+                    <div class="ii-ride" data-r="2"><button class="ii-rh" data-act="ride" aria-expanded="false"><span><small>Wed, 19th June, 2023</small><small>12:30 PM - 1:30 PM</small><b>IITH <em>→</em> Hyderabad Airport</b></span><span class="ii-seats"><small>Available seats</small><b>3</b></span></button>
+                      <div class="ii-rx"><div><div class="ii-note"><span>Note: Leaving from Hostel Circle</span><button class="ii-join" data-act="join">Join</button></div><div class="ii-trav"><span><b>Travellers</b><small>Riya Nair</small></span><button data-soon="Opens the traveller’s profile">View Profile</button></div></div></div></div>
+                    <div class="ii-ride" data-r="3"><button class="ii-rh" data-act="ride" aria-expanded="false"><span><small>Thu, 20th June, 2023</small><small>6:00 PM - 7:00 PM</small><b>Lingampally Stn. <em>→</em> IITH</b></span><span class="ii-seats"><small>Available seats</small><b>1</b></span></button>
+                      <div class="ii-rx"><div><div class="ii-note"><span>Note: Train arrives 5:45 PM</span><button class="ii-join" data-act="join">Join</button></div><div class="ii-trav"><span><b>Travellers</b><small>Karthik R., Meera S., Anand P.</small></span><button data-soon="Opens the traveller’s profile">View Profile</button></div></div></div></div>
+                    <p class="ii-empty">You haven’t joined a ride yet.</p>
+                  </div>
+                </div>
+
+                <div class="pv-s" data-s="shop" data-step="shop" data-say="The shop groups merchandise by IITH, batch, department and clubs. Open IITH Merch.">
+                  <header class="ii-bar"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Merch Shop</h3><span class="ii-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4l3 2"/></svg></span></header>
+                  <div class="ii-search">Search for something<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></div>
+                  <div class="ii-chips" data-group="shop"><button class="on" data-pick aria-pressed="true">All</button><button data-pick aria-pressed="false">IITH</button><button data-pick aria-pressed="false">Scitech</button><button data-pick aria-pressed="false">Cultural</button><button data-pick aria-pressed="false">Other</button></div>
+                  <h4 class="ii-sub">IITH Merch</h4>
+                  <div class="ii-tiles"><button data-go="item"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-iith.webp" width="120" height="120" alt="">IITH Merch</button><button data-soon="Batch merch drops later in the year"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-batch.webp" width="120" height="120" alt="">Batch Merch</button><button data-soon="Department merch is not part of this prototype"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-dept.webp" width="120" height="120" alt="">Department Merch</button></div>
+                  <h4 class="ii-sub">Other Clubs</h4>
+                  <div class="ii-tiles" data-soon="Club stores are not part of this prototype"><button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-ayaam.webp" width="120" height="120" alt="">Ayaam</button><button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-ecell.webp" width="120" height="120" alt="">E-Cell</button><button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-ebsb.webp" width="120" height="120" alt="">EBSB</button><button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-eml.webp" width="120" height="120" alt="">EML</button><button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-elan.webp" width="120" height="120" alt="">Elan &amp; nVision</button><button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-fcc.webp" width="120" height="120" alt="">FCC</button><button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-milan.webp" width="120" height="120" alt="">Milan</button><button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-sunshine.webp" width="120" height="120" alt="">Sunshine</button><button><img loading="lazy" decoding="async" src="work/iith-dashboard/p/l-tedx.webp" width="120" height="120" alt="">TEDx IITH</button></div>
+                </div>
+
+                <div class="pv-s ii-item" data-s="item" data-step="shop" data-say="Pick a size. Sold-out sizes are struck through. Then Buy Now.">
+                  <header class="ii-bar"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3>IITH Merch</h3><span></span></header>
+                  <div class="ii-shot"><img loading="lazy" decoding="async" src="work/iith-dashboard/p/hoodie.webp" width="420" height="357" alt="IITH Hoodie"><i><b></b><b></b><b></b></i></div>
+                  <h4 class="ii-name">IITH Hoodie</h4>
+                  <span class="ii-by-date"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 1.5"/></svg>Order by: Mar 23, 2025</span>
+                  <h5>Description</h5><p class="ii-desc">Warm hoodie with IITH Emblem</p>
+                  <h5>Size:</h5>
+                  <div class="ii-size" data-group="size"><button data-pick="S" aria-pressed="false">S</button><button class="on" data-pick="M" aria-pressed="true">M</button><button data-pick="L" aria-pressed="false">L</button><button class="x" disabled aria-label="XL, sold out">XL</button><button class="x" disabled aria-label="XXL, sold out">XXL</button></div>
+                  <div class="ii-buy"><span><small>Price:</small><b>₹1299</b></span><button data-go="pay">Buy Now</button></div>
+                </div>
+
+                <div class="pv-s ii-pay" data-s="pay" data-step="pay" data-say="Pay with any UPI app, then paste the transaction ID. Club merch can carry a custom name; this one can’t.">
+                  <header class="ii-bar"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Complete Purchase</h3><span></span></header>
+                  <div class="ii-card ii-sum"><h3>Order Summary</h3><div><img loading="lazy" decoding="async" src="work/iith-dashboard/p/hoodie.webp" width="420" height="357" alt=""><span>IITH Hoodie<small>Size: <b class="ii-sz">M</b></small><b>₹1299</b></span></div></div>
+                  <h4 class="ii-sub">Payment Details</h4>
+                  <button class="ii-field" data-act="txn"><span class="ii-ph">Transaction ID</span></button>
+                  <button class="ii-field" data-act="upi"><span class="ii-ph">Your UPI ID</span></button>
+                  <p class="ii-hint">Note: Please complete the payment using any UPI app to the <em>UPI ID below</em> and enter the transaction ID you received</p>
+                  <div class="ii-card ii-upi"><b>UPI ID to Pay:</b><span>iith@UPI<button data-act="copy" aria-label="Copy UPI ID"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></span></div>
+                  <div class="ii-field off"><s>Name to be Displayed on Merch</s></div>
+                  <p class="ii-hint">This Merch does not support Custom Names</p>
+                  <button class="ii-wide ii-go" data-act="buy">Complete Purchase</button>
+                </div>
+
+                <div class="pv-s ii-done" data-s="done" data-step="done" data-say="The order is confirmed with a transaction ID, and a copy goes to the student’s email.">
+                  <header class="ii-bar"><button data-go="home" aria-label="Back to home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Order Confirmation</h3><span></span></header>
+                  <div class="ii-tick"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="ii-rays"><path d="M18 18l7 7M102 18l-7 7M18 102l7-7M102 102l-7-7"/></g><circle cx="60" cy="60" r="34"/><path class="ii-chk" d="M45 61l10 10 20-22"/></svg></div>
+                  <p class="ii-thanks">THANK YOU!</p>
+                  <div class="ii-card ii-placed"><b>Your Order Was<br>Placed <em>Successfully</em></b><small>We have sent order confirmation details to your email</small></div>
+                  <dl class="ii-dl"><dt>Your Order:</dt><dd>#3</dd><dt>Transaction ID:</dt><dd>txn_e05f2faad7</dd><dt>Size:</dt><dd class="ii-sz">M</dd><dt>Total Amount:</dt><dd>₹1299</dd></dl>
+                  <button class="ii-wide" data-soon="Recent purchases are not part of this prototype">View Recent Purchases</button>
+                  <button class="ii-link" data-go="home">Back to Homescreen</button>
+                </div>
+
+              </div></div></div></div>
+              <div class="pv-side"><p class="pv-say" aria-live="polite"></p><p class="pv-label">Flows</p>
+                <ol class="pv-map"><li><button data-jump="signin">Sign in</button></li><li><button data-jump="home">Home</button></li><li><button data-jump="news">Announcements</button></li><li><button data-jump="cab">Cab sharing</button></li><li><button data-jump="shop">Merch shop</button></li><li><button data-jump="pay">Checkout</button></li><li><button data-jump="done">Confirmation</button></li></ol>
+                <button class="pv-reset">Start over</button></div>
+            </div>
           </div>
         </section>
 
@@ -132,5 +246,6 @@
   <script type="module" src="../assets/motion/app-v72.js"></script>
   <script src="../assets/styles.js?v=83" defer></script>
   <script src="../assets/live.js?v=83" defer onerror="document.documentElement.classList.remove('lb')"></script>
+  <script src="../assets/proto.js?v=1" defer></script>
 </body>
 </html>

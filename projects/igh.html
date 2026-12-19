@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="../assets/canvas.css?v=83">
   <link rel="stylesheet" href="../assets/case.css?v=83">
   <link rel="stylesheet" href="../assets/styles.css?v=83">
+  <link rel="stylesheet" href="../assets/proto.css?v=1">
 </head>
 <body data-page="project-igh" data-build="plain">
 
@@ -124,6 +125,66 @@
           </div>
         </section>
 
+        <section class="sec cs-sec" data-section="Try the website">
+          <div class="cs-grid">
+            <h2 class="cs-h" data-b="type" data-name="Heading">Try the website</h2>
+            <p class="cs-text" data-b="type" data-name="Text">The final design, rebuilt in code with a few refinements. Book a room as a parent with no IITH email. Then switch to the staff portal, approve the request, and switch back to see the guest’s status change.</p>
+            <div class="cs-wide pv gh" data-proto="igh" style="--pv-bg:#ece9e4;--pv-accent:#e36a24;--pv-ink:#1c1b22;--pv-mark:#c2541b">
+              <div class="pv-stage"><div class="pv-dev" data-kind="web"><span class="pv-url">guesthouse.iith.ac.in</span><div class="pv-vp"><div class="pv-scr" data-w="1024" data-min="0.72" role="group" aria-label="Guest House Booking prototype">
+
+                <div class="pv-s" data-s="land" data-step="land" data-say="The landing page leads with booking. Anyone can start, with or without an IITH email.">
+                  <header class="gh-nav"><span class="gh-brand"><img loading="lazy" decoding="async" src="work/igh/p/logo.webp" width="53" height="53" alt="">Institute Guesthouse Booking</span><nav><button data-go="land">Home</button><button data-go="rooms">Rooms</button><button data-soon="Parking, dining, concierge, Wi-Fi">Services</button><button data-soon="Reception contact details">Contact</button><button class="gh-cta gh-sm" data-go="rooms">Book Now</button></nav></header>
+                  <div class="gh-hero"><div><h2>Welcome to Our Guesthouse</h2><p>Experience comfort and tranquility, right on campus.</p><button class="gh-cta" data-go="rooms">Book Now</button><span class="gh-note">No IITH email needed. Parents and guests can book directly.</span></div><img loading="lazy" decoding="async" src="work/igh/p/hero.webp" width="520" height="400" alt="IIT Hyderabad guesthouse"></div>
+                  <div class="gh-about"><img loading="lazy" decoding="async" src="work/igh/p/logo.webp" width="53" height="53" alt=""><div><b>Institute Guesthouse</b><span class="gh-tags"><i>Accommodation</i><i>Hospitality</i></span><small>Providing a relaxing stay for institute members and their families</small></div><button class="gh-cta gh-sm" data-go="rooms">See rooms</button></div>
+                  <div class="gh-svc"><span><b>Parking</b>Free for guests</span><span><b>Dining</b>Breakfast, lunch, dinner</span><span><b>Concierge</b>Assistance 24/7</span><span><b>Free Wi-Fi</b>Throughout the guesthouse</span></div>
+                </div>
+
+                <div class="pv-s" data-s="rooms" data-step="rooms" data-say="Pick dates first. Rooms that are taken on those dates grey out, so nobody requests a room that isn’t free.">
+                  <header class="gh-nav"><span class="gh-brand"><img loading="lazy" decoding="async" src="work/igh/p/logo.webp" width="53" height="53" alt="">Institute Guesthouse Booking</span><nav><button data-go="land">Home</button><button data-go="rooms">Rooms</button><button data-soon="Parking, dining, concierge, Wi-Fi">Services</button><button data-soon="Reception contact details">Contact</button><button class="gh-cta gh-sm" data-go="rooms">Book Now</button></nav></header>
+                  <div class="gh-wrap"><div class="gh-rh"><div><h2>Our Rooms</h2><p>Explore our cozy accommodations</p></div>
+                    <div class="gh-dates" data-group="dates"><span>Check-in</span><button data-pick="a" aria-pressed="false">Fri 9 Jan – Sun 11 Jan</button><button data-pick="b" aria-pressed="false">Sat 24 Jan – Mon 26 Jan</button></div></div>
+                    <div class="gh-rooms"><button class="gh-room" data-room="r1" data-act="room" data-n="101" data-t="Standard Room · Single Occupancy" data-p="1125"><span class="gh-ph"><img src="work/igh/p/r1.webp" width="300" height="300" alt="" loading="lazy"><i>From ₹1,125 per night</i><em>Not available on selected dates</em></span><small>Standard Room</small><b>Single Occupancy</b></button><button class="gh-room" data-room="r2" data-act="room" data-n="104" data-t="Accessible Room (PWD) · Double Occupancy" data-p="1125"><span class="gh-ph"><img src="work/igh/p/r2.webp" width="300" height="300" alt="" loading="lazy"><i>From ₹1,125 per night</i><em>Not available on selected dates</em></span><small>Accessible Room (PWD)</small><b>Double Occupancy</b></button><button class="gh-room" data-room="r3" data-act="room" data-n="105" data-t="Accessible Room (PWD) · Twin Bed, Double" data-p="1125"><span class="gh-ph"><img src="work/igh/p/r3.webp" width="300" height="300" alt="" loading="lazy"><i>From ₹1,125 per night</i><em>Not available on selected dates</em></span><small>Accessible Room (PWD)</small><b>Twin Bed, Double</b></button><button class="gh-room" data-room="r4" data-act="room" data-n="201" data-t="Executive Room · Single Occupancy" data-p="1350"><span class="gh-ph"><img src="work/igh/p/r4.webp" width="300" height="300" alt="" loading="lazy"><i>From ₹1,350 per night</i><em>Not available on selected dates</em></span><small>Executive Room</small><b>Single Occupancy</b></button><button class="gh-room" data-room="r5" data-act="room" data-n="203" data-t="Executive Room · Triple Occupancy" data-p="1950"><span class="gh-ph"><img src="work/igh/p/r5.webp" width="300" height="300" alt="" loading="lazy"><i>From ₹1,950 per night</i><em>Not available on selected dates</em></span><small>Executive Room</small><b>Triple Occupancy</b></button><button class="gh-room" data-room="r6" data-act="room" data-n="204" data-t="Executive Room · Double Occupancy" data-p="2000"><span class="gh-ph"><img src="work/igh/p/r6.webp" width="300" height="300" alt="" loading="lazy"><i>From ₹2,000 per night</i><em>Not available on selected dates</em></span><small>Executive Room</small><b>Double Occupancy</b></button></div></div>
+                </div>
+
+                <div class="pv-s" data-s="book" data-step="book" data-say="One short form. A parent books for themselves; the student’s roll number links the visit.">
+                  <header class="gh-nav"><span class="gh-brand"><img loading="lazy" decoding="async" src="work/igh/p/logo.webp" width="53" height="53" alt="">Institute Guesthouse Booking</span><nav><button data-go="land">Home</button><button data-go="rooms">Rooms</button><button data-soon="Parking, dining, concierge, Wi-Fi">Services</button><button data-soon="Reception contact details">Contact</button><button class="gh-cta gh-sm" data-go="rooms">Book Now</button></nav></header>
+                  <div class="gh-wrap gh-book"><img loading="lazy" decoding="async" class="gh-bimg" src="work/igh/p/building.webp" width="360" height="457" alt="">
+                    <div class="gh-form"><h2>Book Your Stay</h2><p>Fill in the details to reserve a room</p>
+                      <div class="gh-pick"><img loading="lazy" decoding="async" class="gh-rimg" src="work/igh/p/r1.webp" width="300" height="300" alt=""><div><b class="gh-rt">Standard Room · Single Occupancy</b><small><span class="gh-rd">Fri 9 Jan – Sun 11 Jan</span> · 2 nights</small></div><b class="gh-total">₹2,250</b></div>
+                      <label>Booking as</label><div class="gh-seg" data-group="as"><button data-pick="student" aria-pressed="false">Student</button><button class="on" data-pick="parent" aria-pressed="true">Parent / guest</button><button data-pick="faculty" aria-pressed="false">Faculty</button></div>
+                      <div class="gh-two"><div><label>Full name</label><div class="gh-in">Sunita Boruah</div></div><div><label>Phone</label><div class="gh-in">+91 00000 00000</div></div></div>
+                      <div class="gh-two"><div><label>Number of guests</label><div class="gh-in">2 Adults, 0 Children</div></div><div><label class="gh-who-l">Student’s roll number</label><div class="gh-in gh-who-v">XX00BTECH00000</div></div></div>
+                      <label>Special requests</label><div class="gh-in gh-mut">Ground floor if possible</div>
+                      <button class="gh-cta gh-go" data-act="submit">Submit request</button></div></div>
+                </div>
+
+                <div class="pv-s" data-s="status" data-step="status" data-say="The guest can see exactly where the request is. Now switch to the staff portal to approve it.">
+                  <header class="gh-nav"><span class="gh-brand"><img loading="lazy" decoding="async" src="work/igh/p/logo.webp" width="53" height="53" alt="">Institute Guesthouse Booking</span><nav><button data-go="land">Home</button><button data-go="rooms">Rooms</button><button data-soon="Parking, dining, concierge, Wi-Fi">Services</button><button data-soon="Reception contact details">Contact</button><button class="gh-cta gh-sm" data-go="rooms">Book Now</button></nav></header>
+                  <div class="gh-wrap gh-st"><span class="gh-ref">Request #GH-2417</span><h2 class="gh-st-h">Your request is with the guesthouse office</h2><p class="gh-st-p">We’ve sent a copy to your phone. Most requests are approved within 4 hours.</p>
+                    <ol class="gh-track"><li class="done"><b>Submitted</b><small>Just now</small></li><li class="now"><b>Under review</b><small>Guesthouse office</small></li><li><b>Approved</b><small>Room assigned</small></li><li><b>Check-in</b><small class="gh-rd2">Fri 9 Jan, from 12 PM</small></li></ol>
+                    <div class="gh-pick gh-sum"><img loading="lazy" decoding="async" class="gh-rimg" src="work/igh/p/r1.webp" width="300" height="300" alt=""><div><b class="gh-rt">Standard Room · Single Occupancy</b><small><span class="gh-rd">Fri 9 Jan – Sun 11 Jan</span> · Sunita Boruah · 2 guests</small></div><b class="gh-total">₹2,250</b></div>
+                    <div class="gh-row"><button class="gh-cta gh-mar" data-go="staff">Open staff portal →</button><button class="gh-ghost" data-soon="Opens the guesthouse office’s contact details">Need help?</button></div></div>
+                </div>
+
+                <div class="pv-s gh-staff" data-s="staff" data-step="staff" data-say="Staff see new requests on top, with who is booking and for whom. Approve it, then go back to the guest view.">
+                  <header class="gh-nav"><span class="gh-brand"><img loading="lazy" decoding="async" src="work/igh/p/logo.webp" width="53" height="53" alt="">Institute Guesthouse Booking</span><nav><button data-soon="Occupancy reports">Rooms</button><button data-soon="Guest feedback">Feedback</button><button class="gh-cta gh-sm gh-mar" data-soon="Approved bookings are verified at check-in">Verify Details</button></nav></header>
+                  <div class="gh-band"><span class="gh-mgr"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff"/><circle cx="20" cy="15" r="7" fill="#832420"/><path d="M7 34c2-7 7-10 13-10s11 3 13 10" fill="#832420"/></svg></span><div><b>Manager Name</b><i>Manager</i><small>Manage room allotments and data verification</small></div></div>
+                  <div class="gh-wrap"><div class="gh-kpi"><span><small>Occupied Rooms</small><b class="gh-occ">25</b></span><span><small>Available Rooms</small><b class="gh-av">15</b></span><span><small>Pending requests</small><b class="gh-pend">1</b></span></div>
+                    <h3>New requests</h3>
+                    <div class="gh-req"><span class="gh-ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V8M21 18v-5H3M3 13h18M6 13v-2a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/></svg></span><div><b>Room <span class="gh-rn">101</span> · <span class="gh-rt2">Standard Room</span></b><small>Sunita Boruah · Parent of XX00BTECH00000 · <span class="gh-rd">Fri 9 Jan – Sun 11 Jan</span></small></div><span class="gh-pill">Pending</span><button class="gh-ghost gh-sm" data-act="reject">Decline</button><button class="gh-cta gh-sm gh-mar" data-act="approve">Approve</button></div>
+                    <h3>Recent Bookings</h3>
+                    <div class="gh-recent"><span><i></i>Room 103<small>Booked by Faculty</small></span><span><i></i>Room 202<small>Booked by Student</small></span><span><i></i>Room 105<small>Booked by Guest</small></span><span><i></i>Room 301<small>Booked by Student</small></span></div>
+                    <button class="gh-ghost gh-backg" data-go="status">← Back to guest view</button></div>
+                </div>
+
+              </div></div></div></div>
+              <div class="pv-side"><p class="pv-say" aria-live="polite"></p><p class="pv-label">Flow</p>
+                <ol class="pv-map"><li><button data-jump="land">Landing</button></li><li><button data-jump="rooms">Dates and rooms</button></li><li><button data-jump="book">Booking form</button></li><li><button data-jump="status">Request status</button></li><li><button data-jump="staff">Staff approval</button></li></ol>
+                <button class="pv-reset">Start over</button></div>
+            </div>
+          </div>
+        </section>
+
         <section class="sec cs-sec" data-section="Reflection">
           <div class="cs-grid">
             <h2 class="cs-h" data-b="type" data-name="Heading">Reflection</h2>
@@ -156,5 +217,6 @@
   <script type="module" src="../assets/motion/app-v72.js"></script>
   <script src="../assets/styles.js?v=83" defer></script>
   <script src="../assets/live.js?v=83" defer onerror="document.documentElement.classList.remove('lb')"></script>
+  <script src="../assets/proto.js?v=1" defer></script>
 </body>
 </html>
