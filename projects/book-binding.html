@@ -37,6 +37,8 @@
   <link rel="stylesheet" href="../assets/canvas.css?v=83">
   <link rel="stylesheet" href="../assets/case.css?v=83">
   <link rel="stylesheet" href="../assets/styles.css?v=83">
+  <link rel="stylesheet" href="../assets/proto.css?v=1">
+  <link rel="stylesheet" href="../assets/explore.css?v=1">
 </head>
 <body data-page="project-book-binding" data-build="plain">
 
@@ -73,6 +75,22 @@
             <h2 class="cs-h" data-b="type" data-name="Heading">Overview</h2>
             <p class="cs-text" data-b="type" data-name="Text">Each binding changes how a book opens, how long it lasts and how much it can hold. Making all four side by side made those trade-offs physical.</p>
             <div class="cs-cols cs-c4 cs-txt is-ruled" data-b="box" data-name="Columns"><div><h3>Hardbound</h3><p><b>Signatures:</b> Perfect bound, cased in boards<br><b>Pages:</b> 200</p></div><div><h3>Japanese bind</h3><p><b>Signatures:</b> Coloured signatures<br><b>Pages:</b> 120</p></div><div><h3>Perfect bind</h3><p><b>Signatures:</b> Perfect bound, with a 50-page partition<br><b>Pages:</b> 100</p></div><div><h3>Velo bind</h3><p><b>Signatures:</b> Plain signatures<br><b>Pages:</b> 30</p></div></div>
+          </div>
+        </section>
+
+        <section class="sec cs-sec" data-section="Take them apart">
+          <div class="cs-grid">
+            <h2 class="cs-h" data-b="type" data-name="Heading">Take them apart</h2>
+            <p class="cs-text" data-b="type" data-name="Text">The same four books, opened up. Drag the slider to see what holds each one together.</p>
+            <div class="cs-wide pv xp xp-book" data-xp="book" data-part="0" style="--pv-bg:#26201d;--pv-accent:#ea7a2f">
+              <div class="pv-stage"><div class="xp-l on" style="padding-bottom:44px"><svg viewBox="-190 -290 450 520" width="100%" height="100%" role="img" aria-label="Diagram of the binding, taken apart and put together"><g class="k-svg"></g></svg></div><div class="xp-bar"><label class="xp-range">Apart<input type="range" min="0" max="100" value="0" aria-label="Put the book together">Bound</label></div></div>
+              <div class="pv-side">
+                <h3 class="xp-t">Hardbound</h3>
+                <p class="pv-say" aria-live="polite">200 pages. Signatures are bound into a block, then cased in rigid boards.</p>
+                <p class="pv-label">Choose a binding</p>
+                <ol class="pv-map"><li><button type="button" class=on data-say="200 pages. Signatures are bound into a block, then cased in rigid boards.">Hardbound</button></li><li><button type="button" data-say="120 pages. Coloured signatures, stitched through the cover along the spine with the thread on show.">Japanese bind</button></li><li><button type="button" data-say="100 pages. Glued at the spine, with a partition splitting the book into two halves of fifty.">Perfect bind</button></li><li><button type="button" data-say="30 pages. A plastic strip riveted through the spine. The quickest to make, and it opens least flat.">Velo bind</button></li></ol>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -133,5 +151,6 @@
   <script type="module" src="../assets/motion/app-v72.js"></script>
   <script src="../assets/styles.js?v=83" defer></script>
   <script src="../assets/live.js?v=83" defer onerror="document.documentElement.classList.remove('lb')"></script>
+  <script src="../assets/explore.js?v=1" defer></script>
 </body>
 </html>
