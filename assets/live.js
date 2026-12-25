@@ -641,10 +641,11 @@
     return el;
   }
 
-  // wait, but wake early when there is new work
-  async function calm(ms) {
+  // wait, but wake early when there is new work, or a request for this cursor
+  // (a request for the other one is not a reason to wake: they may be busy building for a while)
+  async function calm(p, ms) {
     const until = performance.now() + ms;
-    while (performance.now() < until && !hasWork() && !anyRequest()) await sleep(90);
+    while (performance.now() < until && !hasWork() && !p.request) await sleep(90);
   }
 
   // a "quiet" spot has no text under the cursor or its name tag
@@ -708,7 +709,7 @@
       click(p);
       select(p, el, "tl");
       p.sel.progress = 1;
-      await calm(rand(1000, 1600));
+      await calm(p, rand(1000, 1600));
       deselect(p);
     },
   };
@@ -716,7 +717,7 @@
   async function rest(p, ms) {
     const until = performance.now() + ms;
     let covered = 0, checkedAt = null;
-    while (performance.now() < until && !hasWork() && !anyRequest()) {
+    while (performance.now() < until && !hasWork() && !p.request) {
       await sleep(400);
       if (p === CLAUDE && pendingReply && performance.now() > pendingReply.at) return;
       // what is underneath only changes when the page scrolls
@@ -755,7 +756,7 @@
       pendingReply = null;
       p.doing = "reply";
       say(p, text, 3400);
-      await calm(2600);
+      await calm(p, 2600);
       p.doing = null;
       return;
     }
@@ -767,7 +768,7 @@
         p.doing = "chat";
         say(p, line[0], 3400);
         pendingReply = { text: line[1], at: performance.now() + rand(1500, 2200) };
-        await calm(2600);
+        await calm(p, 2600);
         p.doing = null;
         return;
       }
@@ -785,6 +786,9 @@
   async function worker(p, delay) {
     await sleep(delay);
     for (;;) {
+      // always hand control back to the browser between steps: without a real pause here,
+      // a step that ends at once would repeat forever and lock the whole tab
+      await sleep(0);
       if (p.request) {
         const job = p.request;
         p.request = null;
@@ -794,7 +798,7 @@
         p.doing = null;
         continue;
       }
-      if (skipped) { await idle(p); continue; }
+      if (skipped) { await idle(p); await sleep(90); continue; }
       const el = take();
       if (el) {
         if (!inView(el)) { requeue(el); continue; }
@@ -803,6 +807,7 @@
         p.doing = null;
       } else {
         await idle(p);
+        await sleep(90);
       }
     }
   }
